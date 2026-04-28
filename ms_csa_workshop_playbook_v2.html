@@ -1,0 +1,318 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;overflow-x:auto;scrollbar-width:none;background:var(--color-background-primary)}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:12px 14px 10px;font-size:13px;font-weight:400;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap;font-family:var(--font-sans)}
+.tab:hover{color:var(--color-text-primary)}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:var(--color-text-primary)}
+.pane{display:none;padding:20px}
+.pane.active{display:block}
+.hdr{padding:20px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px;margin-bottom:0}
+.slbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:var(--color-text-tertiary);margin-bottom:8px;margin-top:14px;display:flex;align-items:center;gap:8px}
+.slbl::after{content:"";flex:1;height:0.5px;background:var(--color-border-tertiary)}
+ul.bl{list-style:none;padding:0}
+ul.bl li{font-size:12px;color:var(--color-text-secondary);padding:3px 0 3px 12px;position:relative;line-height:1.5}
+ul.bl li::before{content:"›";position:absolute;left:0;color:var(--color-text-tertiary)}
+.acc-hdr{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;border-radius:12px}
+.acc-hdr:hover{background:var(--color-background-secondary)}
+.acc-body{display:none;border-top:0.5px solid var(--color-border-tertiary);padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stat{background:var(--color-background-secondary);border-radius:8px;padding:10px 16px;text-align:center}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);padding:8px 10px;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-align:center}
+.tbl th:first-child{text-align:left}
+.tbl td{border:0.5px solid var(--color-border-tertiary);padding:8px 10px;font-size:12px;color:var(--color-text-secondary);text-align:center;vertical-align:middle}
+.tbl td:first-child{font-weight:500;color:var(--color-text-primary);text-align:left}
+.tbl tr:hover td{background:var(--color-background-secondary)}
+.tt-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.tt-num{width:20px;height:20px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);font-size:10px;font-weight:500;color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+</style>
+
+<h2 class="sr-only">Microsoft CSA 8-week proactive workshop series — interactive playbook covering sessions, artifacts, audience matrix and deliverables</h2>
+
+<div class="hdr">
+  <div style="font-size:11px;font-weight:500;color:#185FA5;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Microsoft · Customer Solution Architect</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div>
+      <div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">8-Week Proactive Engagement Playbook</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:3px">Virtual · SMB &amp; Mid-Market · Full Microsoft stack · 60-min weekly sessions</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="stat"><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">8</div><div style="font-size:11px;color:var(--color-text-secondary)">sessions</div></div>
+      <div class="stat"><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">5</div><div style="font-size:11px;color:var(--color-text-secondary)">pillars</div></div>
+      <div class="stat"><div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">40+</div><div style="font-size:11px;color:var(--color-text-secondary)">artifacts</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="sessions">Sessions (8)</button>
+  <button class="tab" data-tab="artifacts">Artifacts (40+)</button>
+  <button class="tab" data-tab="audience">Audience matrix</button>
+  <button class="tab" data-tab="deliverables">Deliverables</button>
+</div>
+
+<!-- OVERVIEW -->
+<div class="pane active" id="pane-overview">
+  <div class="slbl" style="margin-top:0">8-week program timeline</div>
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px 16px;margin-bottom:16px">
+    <div style="display:flex;align-items:flex-start;position:relative">
+      <div style="position:absolute;left:16px;right:16px;top:14px;height:1px;background:var(--color-border-secondary)"></div>
+      <div style="display:flex;justify-content:space-between;width:100%;position:relative;z-index:1">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#F1EFE8;border:1.5px solid #5F5E5A;font-size:11px;font-weight:500;color:#5F5E5A;display:flex;align-items:center;justify-content:center">1</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Exec Kickoff</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#E6F1FB;border:1.5px solid #185FA5;font-size:11px;font-weight:500;color:#185FA5;display:flex;align-items:center;justify-content:center">2</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Modern Work</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#FCEBEB;border:1.5px solid #A32D2D;font-size:11px;font-weight:500;color:#A32D2D;display:flex;align-items:center;justify-content:center">3</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Security</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#EEEDFE;border:1.5px solid #534AB7;font-size:11px;font-weight:500;color:#534AB7;display:flex;align-items:center;justify-content:center">4</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Azure Infra</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#E1F5EE;border:1.5px solid #0F6E56;font-size:11px;font-weight:500;color:#0F6E56;display:flex;align-items:center;justify-content:center">5</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Data & AI</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#FAEEDA;border:1.5px solid #854F0B;font-size:11px;font-weight:500;color:#854F0B;display:flex;align-items:center;justify-content:center">6</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Biz Apps</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#EEEDFE;border:1.5px solid #534AB7;font-size:11px;font-weight:500;color:#534AB7;display:flex;align-items:center;justify-content:center">7</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Arch Deep Dive</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1"><div style="width:28px;height:28px;border-radius:50%;background:#F1EFE8;border:1.5px solid #5F5E5A;font-size:11px;font-weight:500;color:#5F5E5A;display:flex;align-items:center;justify-content:center">8</div><div style="font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3">Readout</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slbl">5 core assessment pillars</div>
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#185FA5;display:inline-block"></span>Modern Work</div><ul class="bl"><li>Entra ID &amp; MFA / Conditional Access</li><li>Intune &amp; Autopilot device management</li><li>M365 Apps, Teams &amp; SharePoint</li><li>Microsoft 365 Copilot readiness</li><li>Purview &amp; sensitivity labels</li></ul></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#534AB7;display:inline-block"></span>Azure Infrastructure</div><ul class="bl"><li>Governance, Landing Zone &amp; FinOps</li><li>Network, VNet &amp; connectivity</li><li>Compute, storage &amp; workloads</li><li>Monitoring &amp; automation</li><li>BCDR &amp; Site Recovery</li></ul></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#A32D2D;display:inline-block"></span>Security &amp; Compliance</div><ul class="bl"><li>Zero Trust across all 6 pillars</li><li>Defender XDR full suite</li><li>Microsoft Sentinel SIEM / SOAR</li><li>Purview compliance center</li><li>PIM &amp; privileged access</li></ul></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#0F6E56;display:inline-block"></span>Data, Analytics &amp; AI</div><ul class="bl"><li>Microsoft Fabric &amp; OneLake</li><li>Power BI governance &amp; adoption</li><li>Azure OpenAI service</li><li>Copilot use case identification</li><li>Responsible AI framework</li></ul></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#854F0B;display:inline-block"></span>Business Apps</div><ul class="bl"><li>Power Apps &amp; Power Automate</li><li>Power Platform CoE &amp; governance</li><li>Dynamics 365 module assessment</li><li>Copilot Studio custom agents</li><li>Process automation discovery</li></ul></div>
+  </div>
+
+  <div class="slbl">program design principles</div>
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px">
+    <div class="grid3">
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Multi-audience design</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Each session targets the right stakeholders — C-Suite for strategy, IT Admins for technical depth, Business Owners for AI and automation use cases.</div></div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Dual-track outputs</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Every session produces both a technical scorecard and a business-readable findings brief suitable for stakeholder distribution.</div></div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Modular and flexible</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Sessions can be reordered or combined based on customer priority — the series adapts to each unique engagement context.</div></div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Built-in follow-on path</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Week 8 naturally leads into PoC engagements, deployment workstreams, licensing changes, and targeted training programs.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SESSIONS -->
+<div class="pane" id="pane-sessions">
+  <div id="sessionList"></div>
+  <div class="slbl" style="margin-top:20px">optional deep-dive extensions</div>
+  <div class="grid3">
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">M365 Copilot Readiness Workshop</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Deep dive on prerequisites, tenant config, data governance, and a 90-day adoption and change management plan.</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Microsoft Sentinel Workshop</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Hands-on workspace design, data connectors, analytics rules, automation playbooks, and cost modelling.</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Azure Landing Zone Workshop</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Enterprise Landing Zone design: management groups, policies, network topology, identity integration, and RBAC.</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Microsoft Fabric Deep Dive</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Technical session covering Lakehouse design, OneLake, data pipelines, semantic model governance, and Power BI integration.</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Power Platform CoE Setup</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Guided CoE Starter Kit implementation: environment strategy, DLP policies, governance dashboards, and maker enablement.</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Defender XDR Configuration</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Hands-on configuration of the full Defender XDR suite — MDE, MDO, MDI, MDCA — detection rules and SOAR playbooks.</div></div>
+  </div>
+</div>
+
+<!-- ARTIFACTS -->
+<div class="pane" id="pane-artifacts">
+  <div id="artifactList"></div>
+</div>
+
+<!-- AUDIENCE -->
+<div class="pane" id="pane-audience">
+  <div style="display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span><span style="font-size:12px;color:var(--color-text-secondary)">Required attendance</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge" style="background:#FAEEDA;color:#854F0B">O</span><span style="font-size:12px;color:var(--color-text-secondary)">Recommended — brief if unable to attend</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:var(--color-text-tertiary);padding:0 8px">—</span><span style="font-size:12px;color:var(--color-text-secondary)">Optional / not typically needed</span></div>
+  </div>
+  <div style="overflow-x:auto;margin-bottom:16px">
+    <table class="tbl" style="min-width:560px">
+      <thead><tr><th>Session</th><th>C-Suite / CISO</th><th>IT Director</th><th>IT Manager</th><th>IT Admin</th><th>Biz Unit Owner</th></tr></thead>
+      <tbody>
+        <tr><td>S1 — Kickoff &amp; Discovery</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td><td style="color:var(--color-text-tertiary)">—</td></tr>
+        <tr><td>S2 — Modern Work</td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#FAEEDA;color:#854F0B">O</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td></tr>
+        <tr><td>S3 — Security</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td></tr>
+        <tr><td>S4 — Azure Infrastructure</td><td style="color:var(--color-text-tertiary)">—</td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td></tr>
+        <tr><td>S5 — Data &amp; AI</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#FAEEDA;color:#854F0B">O</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td></tr>
+        <tr><td>S6 — Business Apps</td><td style="color:var(--color-text-tertiary)">—</td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#FAEEDA;color:#854F0B">O</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td></tr>
+        <tr><td>S7 — Architecture Deep Dive</td><td style="color:var(--color-text-tertiary)">—</td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td></tr>
+        <tr><td>S8 — Findings Readout</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td><td style="color:var(--color-text-tertiary)">—</td><td><span class="badge" style="background:#E6F1FB;color:#185FA5">R</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slbl">stakeholder guidance notes</div>
+  <div class="grid3">
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">C-Suite / CISO</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Required for strategy and risk sessions (S1, S3, S5, S8). For technical sessions, a 24-hour findings brief keeps them aligned without requiring attendance.</div></div>
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">IT Director</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Critical for kickoff and final readout. Technical deep dives can be delegated to the IT Manager with CSA-provided briefing notes.</div></div>
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">IT Manager</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">The primary contact and throughline for all 8 sessions. Full attendance across the entire series is strongly recommended.</div></div>
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">IT Admin</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Essential for technical deep dives (S2, S3, S4, S7). Their hands-on knowledge is what makes the assessments accurate and actionable.</div></div>
+    <div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Biz Unit Owner</div><div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Key for Data &amp; AI (S5) and Business Apps (S6). Their process pain points unlock the most impactful automation and AI recommendations.</div></div>
+  </div>
+</div>
+
+<!-- DELIVERABLES -->
+<div class="pane" id="pane-deliverables">
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:var(--color-text-secondary);line-height:1.6">All 6 final deliverables are produced by the CSA and presented during Session 8. The executive summary and technical report are shared 24-48 hours before the readout to allow stakeholders to review and prepare questions.</div>
+  <div id="deliverableList"></div>
+</div>
+
+<script>
+(function(){
+var sessions=[
+{n:1,title:"Executive Kickoff & Discovery",sub:"Align on business goals and agree the series agenda",color:"gray",types:["Executive Alignment","Discovery"],aud:["C-Suite","IT Director","IT Manager"],
+goals:["Understand customer business objectives and strategic priorities","Map current Microsoft technology landscape: licenses, products, and adoption levels","Identify top pain points and digital transformation blockers","Agree on workshop series scope, schedule, and key stakeholders"],
+pre:["Customer completes a business goals questionnaire sent 5 days before the session","Export current M365 licensing inventory from the admin center","IT team prepares brief overview of any existing Azure subscriptions"],
+arts:["Invitation email template (customizable per account)","Pre-workshop business goals survey — 5 key questions","Session slide deck: Microsoft platform overview and series agenda","Current state discovery worksheet with technology coverage checklist"],
+out:["Confirmed stakeholder list with a RACI matrix","Agreed workshop series schedule for Weeks 2-8","Top 3-5 business priority areas identified and ranked","Technology gap hypothesis formed to guide subsequent sessions"],
+tt:["Welcome, introductions, and session objectives — 5 min","Customer shares business goals, growth plans, and key IT challenges — 10 min","CSA walks through the Microsoft technology portfolio and opportunity areas — 10 min","Facilitated review of current tech stack — map gaps to business outcomes — 15 min","Agree on top priority workshop topics and confirm session sequence — 10 min","Confirm next steps, pre-work for Session 2, and key stakeholder contacts — 10 min"]},
+{n:2,title:"Modern Work Assessment",sub:"Identity, Devices, M365 Apps, Collaboration & Copilot Readiness",color:"blue",types:["Discovery","Technical","Education"],aud:["IT Manager","IT Admin"],
+goals:["Assess Microsoft Entra ID maturity: MFA, SSO, Conditional Access, SSPR, and PIM","Review Intune and Autopilot device management adoption and gap coverage","Evaluate M365 license utilization across Teams, SharePoint, OneDrive, and Exchange Online","Determine Microsoft 365 Copilot technical readiness and adoption prerequisites"],
+pre:["Export M365 admin center: users, licenses, and usage analytics report","Device inventory: OS versions, MDM coverage, and management status","Microsoft Secure Score snapshot from the Entra or Defender portal"],
+arts:["Modern Work session invitation email","Identity and device pre-assessment questionnaire","Session slide deck: Modern Work maturity model and benchmarks","Identity maturity scorecard — 5 dimensions, 0-5 scale with rubric","M365 license utilization analysis template","Copilot readiness checklist — technical prerequisites with RAG status per item"],
+out:["Identity maturity score across 5 dimensions: MFA, SSO, CA, PIM, SSPR","Device management gap analysis with prioritized remediation actions","M365 feature adoption heatmap showing licensed vs used vs configured","Microsoft 365 Copilot readiness rating: Red / Amber / Green per dimension"],
+tt:["Recap of Session 1 priorities and today's scope — 5 min","Current state walk-through: identity providers, MFA coverage, SSO app inventory — 15 min","Device management review: MDM coverage, compliance policies, Autopilot status — 10 min","M365 app adoption review: Teams, SharePoint, OneDrive, Exchange — 10 min","Copilot readiness check: prerequisites, licensing, and data governance status — 10 min","Score the assessment, identify top 3 quick wins, agree next steps — 10 min"]},
+{n:3,title:"Security & Zero Trust Assessment",sub:"Posture review across Identity, Endpoints, Data, Network & SIEM",color:"red",types:["Discovery","Technical"],aud:["C-Suite / CISO","IT Manager","IT Admin"],
+goals:["Assess Zero Trust maturity across all 6 pillars: Identity, Devices, Apps, Data, Network, Infrastructure","Review Microsoft Defender XDR deployment: MDO, MDE, MDI, and MDCA coverage gaps","Evaluate Microsoft Sentinel SIEM/SOAR: deployed, on roadmap, or not yet considered","Identify compliance posture: Microsoft Purview, DLP policies, and Sensitivity Labels"],
+pre:["Microsoft Secure Score export from the Defender portal — current snapshot","Current security tool inventory: SIEM, EDR, email gateway, firewall, and vulnerability scanner","Recent security incidents, pen test results, or compliance audit findings if available"],
+arts:["Security assessment invitation email","Secure Score and security tool inventory pre-work questionnaire","Session slide deck: Zero Trust framework and Microsoft security stack overview","Zero Trust maturity scorecard — 6 pillars, 0-5 scale with detailed rubric","Microsoft Defender XDR coverage map and gap analysis template","Microsoft Sentinel readiness assessment and business case brief"],
+out:["Zero Trust maturity score across all 6 pillars with per-pillar gap breakdown","Defender XDR coverage map: deployed vs recommended vs unlicensed","Top 5 critical security gaps with risk ratings: High / Medium / Low","Quick win remediation list organized across 30, 60, and 90-day horizons","Microsoft Sentinel pilot scope or phased expansion recommendation"],
+tt:["Zero Trust framework overview: why it matters for SMB and Mid-Market — 8 min","Review Microsoft Secure Score live: current score, trend, top recommendations — 8 min","Walk through all 6 Zero Trust pillars — current state and maturity per pillar — 15 min","Defender suite review: deployed, licensed but unused, or not yet licensed — 10 min","SIEM and SOAR discussion: Sentinel feasibility, value, and ROI conversation — 8 min","Microsoft Purview compliance and data protection capabilities overview — 6 min","Prioritize top 5 security gaps and agree on immediate quick win actions — 5 min"]},
+{n:4,title:"Azure Infrastructure & Cloud Readiness",sub:"Network, Compute, Storage, Governance, Monitoring & BCDR",color:"purple",types:["Discovery","Technical"],aud:["IT Manager","IT Admin"],
+goals:["Assess current on-premises vs Azure workload distribution and migration readiness","Review Azure governance maturity: Landing Zone, Policy, RBAC, Management Groups, FinOps","Evaluate Azure networking: VNet topology, Firewall, ExpressRoute, DNS, and WAF","Assess BCDR maturity: Azure Backup coverage, Site Recovery, and RTO/RPO actuals"],
+pre:["Azure subscription inventory: name, purpose, and last 90 days cost and usage","On-premises server and workload inventory: OS, role, age, virtualization, criticality","Backup strategy documentation and most recent DR test or recovery drill results"],
+arts:["Azure infrastructure invitation email","Azure and on-premises infrastructure pre-work questionnaire","Session slide deck: Azure cloud maturity model and migration frameworks","Cloud readiness assessment scorecard — 6 domains scored 0-4","Azure governance maturity checklist: RBAC, Policy, FinOps, and tagging","BCDR gap analysis and risk register template with RTO/RPO tracking"],
+out:["Cloud maturity rating: Aware / Adopting / Optimizing / Transforming with evidence","Migration candidate workload list by tier: Lift & Shift, Refactor, or Retire","Azure governance quick wins: top 5 low-effort, high-value improvements","BCDR risk register with coverage gaps and recommended remediation actions","FinOps opportunity estimate: potential annual savings through optimization"],
+tt:["Current infrastructure overview: on-premises, Azure, and hybrid topology — 10 min","Azure governance deep dive: subscriptions, policies, RBAC, cost management — 12 min","Network and connectivity: VNet topology, firewall, VPN or ExpressRoute status — 10 min","Compute and storage: VMs, App Service, Blob, Files, Azure Virtual Desktop — 10 min","Monitoring and automation: Azure Monitor, Log Analytics, Automation Account — 8 min","BCDR deep dive: backup coverage, ASR config, tested vs target RPO/RTO — 10 min"]},
+{n:5,title:"Data, Analytics & AI Strategy",sub:"Fabric, Power BI, Azure OpenAI & Copilot opportunities",color:"teal",types:["Education","Discovery","Executive Alignment"],aud:["C-Suite","IT Manager","Biz Unit Owners"],
+goals:["Map current data sources, silos, and reporting tools across the organization","Introduce Microsoft Fabric unified analytics platform and data architecture approach","Identify Azure OpenAI and Microsoft Copilot business use cases with value potential","Define an AI governance approach and Responsible AI framework for the organization"],
+pre:["List of current BI and reporting tools: Excel, Power BI, Tableau, Qlik, or others","Top 3-5 business decisions that are data-driven today or urgently need better data","Any existing AI or machine learning experiments or use cases already in flight"],
+arts:["Data and AI strategy invitation email","Data landscape and reporting tools pre-work survey","Session slide deck: Microsoft Fabric and AI platform capabilities overview","Data maturity assessment — 5 dimensions, 0-4 scale","AI use case ideation canvas with effort vs impact scoring matrix","Responsible AI and governance framework outline for organizational deployment"],
+out:["Data maturity score and priority gaps: collection, integration, visualization, governance","Power BI adoption assessment: licensing tier, usage breadth, and governance status","Top 5 prioritized AI and Copilot use cases scored by effort and business impact","Microsoft Fabric adoption roadmap: Crawl, Walk, and Run phases","AI governance checklist with immediate next steps and ownership assignments"],
+tt:["Current data landscape: where data lives, who uses it, what decisions it drives — 10 min","Reporting and analytics review: tools in use, gaps, Power BI current status — 10 min","Microsoft Fabric overview: architecture, capabilities, and licensing model — 10 min","Azure OpenAI and Copilot capabilities demonstration and live Q&A — 8 min","Use case ideation workshop: brainstorm and score top AI opportunities — 12 min","AI governance and Responsible AI: requirements before deploying AI at scale — 5 min","Prioritize top 3 use cases and agree on next steps for further exploration — 5 min"]},
+{n:6,title:"Business Apps & Automation",sub:"Power Platform, Dynamics 365 & Copilot Studio",color:"amber",types:["Education","Discovery"],aud:["IT Manager","IT Admin","Biz Unit Owners"],
+goals:["Identify manual and paper-based processes ripe for automation with Power Platform","Assess Power Platform adoption and governance maturity including CoE readiness","Explore Dynamics 365 fit for business functions: Sales, Service, Finance, HR, Operations","Introduce Copilot Studio for building custom AI agents and assistants without code"],
+pre:["Top 10 manual or paper-based processes across key business departments","Current line-of-business applications: CRM, ERP, HRIS, ticketing, and field service","Power Apps and Power Automate usage report from the M365 admin center"],
+arts:["Business apps invitation email","Process automation discovery survey for business unit owners","Session slide deck: Power Platform and Dynamics 365 capabilities","Process automation opportunity scoring matrix — effort vs impact grid","Power Platform CoE starter kit overview and phased implementation guide","Dynamics 365 workload fit assessment matrix by business function"],
+out:["Top 10 automation opportunities ranked and scored by effort vs business impact","Power Platform governance maturity score with CoE adoption roadmap","Dynamics 365 workload fit map showing applicable modules for this customer","Copilot Studio pilot use case identified with defined scope and success criteria","Quick win: one Power Automate flow to build within the next 2 weeks"],
+tt:["Business process discovery: where is the most time being wasted today — 10 min","Power Apps showcase: 3 real-world examples for the customer's industry — 8 min","Power Automate: review current usage and identify top automation targets — 12 min","Power Platform governance: CoE, DLP policies, environments, and licensing — 8 min","Dynamics 365 tour: Sales, Customer Service, and Business Central modules — 8 min","Copilot Studio live demo: building a custom AI agent in under 5 minutes — 8 min","Prioritize top 3 opportunities and agree on the quick win pilot — 6 min"]},
+{n:7,title:"Architecture Deep Dive",sub:"Targeted technical design on the top 2-3 priority areas",color:"purple",types:["Technical"],aud:["IT Manager","IT Admin"],
+goals:["Deep technical review of the top 2-3 priority areas identified across Sessions 2-6","Draft reference architecture diagrams for the recommended solutions","Identify implementation dependencies, prerequisites, and technical blockers","Define PoC or pilot scope for up to 2 key initiatives to execute post-engagement"],
+pre:["CSA prepares consolidated findings brief from all prior sessions (2-6)","Customer IT team submits technical questions list 48 hours before the session","Confirmed top priority areas list validated and agreed following Session 6"],
+arts:["Architecture deep dive invitation email","Technical Q&A pre-submission form for the IT team","Session slide deck: reference architectures for the agreed priority areas","Architecture Decision Record (ADR) templates — one per priority area","PoC scope and measurable success criteria document","Implementation dependency and sequencing map with effort estimates"],
+out:["Agreed target-state architecture documented for top 2-3 priority areas","PoC and pilot scope document signed off by the customer IT team","Technical blockers and dependencies identified with named owners and timelines","Implementation sequencing plan with effort estimates per workstream","Architecture inputs ready for roadmap construction in Session 8"],
+tt:["Recap: top priority areas from Sessions 2-6 and rationale for selection — 5 min","Deep dive — Priority Area 1: current state, target state, options, and decision — 20 min","Deep dive — Priority Area 2: same structured format — 15 min","Priority Area 3 if time permits — 10 min","PoC scope discussion: what, who, how long, and success criteria — 5 min","Next steps: CSA prepares roadmap, customer confirms Session 8 attendees — 5 min"]},
+{n:8,title:"Findings Readout & Strategic Roadmap",sub:"Consolidated results, prioritized recommendations & 12-month plan",color:"gray",types:["Executive Alignment","Discovery"],aud:["C-Suite","IT Director","IT Manager","Biz Unit Owners"],
+goals:["Present consolidated findings across all 5 pillars with scored maturity ratings","Deliver prioritized recommendations: Quick Wins, Medium-term, and Strategic Projects","Walk through a visual 12-month roadmap organized by quarter and investment tier","Agree on follow-on engagements: PoC projects, deployments, training, and licensing reviews"],
+pre:["CSA prepares executive summary and technical report 3-5 days before the session","CSA shares draft roadmap with customer for review 24 hours before","All stakeholders briefed on session format and the decisions expected at the readout"],
+arts:["Readout invitation email for all stakeholders","Executive summary report: PDF, 6-10 pages, executive-ready language","Full technical assessment report: per-pillar findings, scores, and recommendations","12-month technology roadmap: visual, quarterly, organized by investment tier","90-day quick wins action plan: owner, effort, impact, and success criteria per action","Microsoft investment and licensing guidance document","Architecture reference diagrams package for priority solution areas","Follow-on engagement proposal with scope options and recommended next steps"],
+out:["Stakeholder-agreed priority list of the top 5-7 technology initiatives","90-day quick wins committed with named owners and defined timelines","12-month roadmap signed off by IT Director or CIO","Follow-on engagements scoped: PoC, deployments, training, licensing changes","Customer feedback and NPS captured to improve the CSA workshop programme"],
+tt:["Welcome back: recap of the 8-week engagement journey — 5 min","Findings summary: key metrics and maturity scores across all 5 pillars — 8 min","Top risks and critical gaps in executive-ready, business-impact language — 7 min","Recommendations: Quick Wins, 6-month projects, 12-month strategic investments — 10 min","12-month roadmap walk-through by quarter, pillar, and investment tier — 10 min","Microsoft investment and licensing guidance overview — 5 min","Open Q&A and stakeholder discussion — 10 min","Agree next steps: owners, timelines, and follow-on engagements — 5 min"]}
+];
+
+var colorMap={gray:{bg:"#F1EFE8",c:"#5F5E5A"},blue:{bg:"#E6F1FB",c:"#185FA5"},red:{bg:"#FCEBEB",c:"#A32D2D"},purple:{bg:"#EEEDFE",c:"#534AB7"},teal:{bg:"#E1F5EE",c:"#0F6E56"},amber:{bg:"#FAEEDA",c:"#854F0B"}};
+var typeColors={"Discovery":{bg:"#E6F1FB",c:"#185FA5"},"Technical":{bg:"#EEEDFE",c:"#534AB7"},"Education":{bg:"#E1F5EE",c:"#0F6E56"},"Executive Alignment":{bg:"#FAEEDA",c:"#854F0B"}};
+
+function buildSessions(){
+  var html="";
+  sessions.forEach(function(s){
+    var cm=colorMap[s.color]||colorMap.gray;
+    var types=s.types.map(function(t){var tc=typeColors[t]||{bg:"#F1EFE8",c:"#5F5E5A"};return'<span class="badge" style="background:'+tc.bg+';color:'+tc.c+'">'+t+'</span>';}).join(" ");
+    var aud=s.aud.map(function(a){return'<span class="badge" style="background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary)">'+a+'</span>';}).join(" ");
+    var goals=s.goals.map(function(g){return"<li>"+g+"</li>";}).join("");
+    var pre=s.pre.map(function(p){return"<li>"+p+"</li>";}).join("");
+    var arts=s.arts.map(function(a){return"<li>"+a+"</li>";}).join("");
+    var out=s.out.map(function(o){return"<li>"+o+"</li>";}).join("");
+    var tt=s.tt.map(function(step,i){return'<div class="tt-step"><div class="tt-num">'+(i+1)+'</div><div style="font-size:13px;color:var(--color-text-secondary);line-height:1.5">'+step+'</div></div>';}).join("");
+    html+='<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;margin-bottom:8px;overflow:hidden">';
+    html+='<div class="acc-hdr" id="hdr'+s.n+'" onclick="toggleSession('+s.n+')">';
+    html+='<div style="width:32px;height:32px;border-radius:8px;background:'+cm.bg+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:'+cm.c+';flex-shrink:0">'+s.n+'</div>';
+    html+='<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">'+s.title+'</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">'+s.sub+'</div></div>';
+    html+='<div style="display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0">'+types+'</div>';
+    html+='<div style="color:var(--color-text-tertiary);font-size:16px;margin-left:8px;flex-shrink:0" id="chv'+s.n+'">+</div>';
+    html+='</div>';
+    html+='<div class="acc-body" id="body'+s.n+'">';
+    html+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">'+aud+'<span style="font-size:11px;color:var(--color-text-tertiary);align-self:center;margin-left:4px">· 60 min · Week '+s.n+'</span></div>';
+    html+='<div class="grid2">';
+    html+='<div><div class="slbl" style="margin-top:0">session goals</div><ul class="bl">'+goals+'</ul></div>';
+    html+='<div><div class="slbl" style="margin-top:0">pre-work required</div><ul class="bl">'+pre+'</ul></div>';
+    html+='<div><div class="slbl" style="margin-top:0">artifacts produced</div><ul class="bl">'+arts+'</ul></div>';
+    html+='<div><div class="slbl" style="margin-top:0">session outcomes</div><ul class="bl">'+out+'</ul></div>';
+    html+='<div style="grid-column:1/-1"><div class="slbl" style="margin-top:0">facilitation talk track</div>'+tt+'</div>';
+    html+='</div></div></div>';
+  });
+  document.getElementById("sessionList").innerHTML=html;
+}
+
+var artifacts=[
+  {title:"Pre-session communication",color:"#E6F1FB",tc:"#185FA5",items:[{n:"Invitation email template — customizable per account and session",s:"All sessions"},{n:"Post-session follow-up and summary email template",s:"All sessions"},{n:"Workshop series intro deck for initial stakeholder buy-in",s:"Pre-kickoff"}]},
+  {title:"Pre-work questionnaires",color:"#E1F5EE",tc:"#0F6E56",items:[{n:"Business goals and strategic priorities survey",s:"Week 1"},{n:"Identity and device pre-assessment questionnaire",s:"Week 2"},{n:"Secure Score and security tool inventory form",s:"Week 3"},{n:"Azure and on-premises infrastructure survey",s:"Week 4"},{n:"Data landscape and reporting tools survey",s:"Week 5"},{n:"Process automation discovery survey for business units",s:"Week 6"},{n:"Technical Q&A pre-submission form for the IT team",s:"Week 7"}]},
+  {title:"Session slide decks",color:"#EEEDFE",tc:"#534AB7",items:[{n:"Kickoff: Microsoft platform overview and series agenda",s:"Week 1"},{n:"Modern Work maturity model presentation",s:"Week 2"},{n:"Zero Trust framework and Microsoft security stack",s:"Week 3"},{n:"Azure cloud maturity model presentation",s:"Week 4"},{n:"Microsoft Fabric and AI platform overview deck",s:"Week 5"},{n:"Power Platform and Dynamics 365 capabilities deck",s:"Week 6"},{n:"Architecture deep dive reference deck",s:"Week 7"},{n:"Findings readout and strategic roadmap deck",s:"Week 8"}]},
+  {title:"Assessment scorecards & tools",color:"#FAEEDA",tc:"#854F0B",items:[{n:"Identity maturity scorecard — 5 dimensions, 0-5 scale with rubric",s:"Week 2"},{n:"M365 license utilization analysis template",s:"Week 2"},{n:"Copilot readiness checklist — RAG status per prerequisite",s:"Week 2"},{n:"Zero Trust maturity scorecard — 6 pillars, 0-5 scale",s:"Week 3"},{n:"Microsoft Defender XDR coverage map template",s:"Week 3"},{n:"Sentinel readiness assessment and business case brief",s:"Week 3"},{n:"Cloud readiness and Azure governance scorecard — 6 domains",s:"Week 4"},{n:"BCDR gap analysis and risk register template with RTO/RPO",s:"Week 4"},{n:"Data maturity assessment — 5 dimensions, 0-4 scale",s:"Week 5"},{n:"AI use case scoring matrix — effort vs impact grid",s:"Week 5"},{n:"Process automation opportunity scoring matrix",s:"Week 6"},{n:"Dynamics 365 workload fit assessment matrix",s:"Week 6"}]},
+  {title:"Post-session findings briefs",color:"#EEEDFE",tc:"#534AB7",items:[{n:"Session findings brief template — one produced per session, Weeks 2-7",s:"Weeks 2-7"},{n:"Architecture Decision Record (ADR) document — one per priority area",s:"Week 7"},{n:"PoC and pilot scope and success criteria document",s:"Week 7"}]},
+  {title:"Final deliverables (Week 8)",color:"#FCEBEB",tc:"#A32D2D",items:[{n:"Executive summary report — PDF, 6-10 pages",s:"Week 8"},{n:"Full technical assessment report — all 5 pillars with scores",s:"Week 8"},{n:"12-month technology roadmap — visual, organized by quarter",s:"Week 8"},{n:"90-day quick wins action plan with named owners",s:"Week 8"},{n:"Microsoft investment and licensing guidance document",s:"Week 8"},{n:"Architecture reference diagrams package",s:"Week 8"},{n:"Follow-on engagement proposal with scope options",s:"Week 8"}]}
+];
+
+function buildArtifacts(){
+  var html='<div class="grid3">';
+  artifacts.forEach(function(cat){
+    html+='<div class="card">';
+    html+='<div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:8px"><span class="badge" style="background:'+cat.color+';color:'+cat.tc+'">'+cat.items.length+'</span>'+cat.title+'</div>';
+    cat.items.forEach(function(i){
+      html+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)">';
+      html+='<div style="font-size:12px;color:var(--color-text-secondary);line-height:1.4;flex:1">'+i.n+'</div>';
+      html+='<span style="font-size:10px;font-weight:500;color:var(--color-text-tertiary);white-space:nowrap;margin-top:2px">'+i.s+'</span>';
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById("artifactList").innerHTML=html;
+}
+
+var deliverables=[
+  {title:"Executive Summary Report",color:"#E6F1FB",tc:"#185FA5",desc:"A concise 6-10 page PDF covering overall Microsoft environment health across all 5 pillars with an executive scorecard and top strategic recommendations for leadership.",items:["Overall technology health scorecard across all 5 pillars","Key findings summary — 2-3 bullets per pillar","Top 3 strategic opportunities with business context","Recommended investment summary with ROI indicators"]},
+  {title:"Technical Assessment Report",color:"#EEEDFE",tc:"#534AB7",desc:"Full detailed findings from all 5 assessment sessions including per-pillar scorecards, gap analysis with risk ratings, and specific technical remediation recommendations.",items:["Per-pillar maturity scores with detailed commentary","Gap analysis with risk ratings: High / Medium / Low","Specific technical recommendations per finding","References to Microsoft best practices and documentation"]},
+  {title:"12-Month Technology Roadmap",color:"#E1F5EE",tc:"#0F6E56",desc:"A visual quarterly roadmap showing all recommended initiatives organized by pillar and investment tier: Quick Wins, Projects, and Strategic Investments.",items:["Quarterly milestone visual organized across Q1 through Q4","Initiatives grouped by pillar and investment tier","Effort and impact ratings per recommended initiative","Dependencies and sequencing between workstreams"]},
+  {title:"90-Day Quick Wins Plan",color:"#FAEEDA",tc:"#854F0B",desc:"A prioritized action plan of 10-15 achievable improvements within 90 days, each with a named owner, effort estimate, and measurable success criteria.",items:["10-15 prioritized quick win actions across all pillars","Named owner and effort estimate per action item","Measurable success criteria with tracking method","Week-by-week suggested implementation sequence"]},
+  {title:"Investment & Licensing Guidance",color:"#FCEBEB",tc:"#A32D2D",desc:"A guide to Microsoft licensing changes, upgrades, or new products recommended based on assessment findings, with cost estimates and business value justification.",items:["Current license utilization vs purchased analysis","Recommended SKU upgrades and new product additions","Estimated annual investment range per recommendation","ROI indicators and business value justification per item"]},
+  {title:"Architecture Diagrams & PoC Scope",color:"#E6F1FB",tc:"#185FA5",desc:"Reference architecture diagrams for the 2-3 priority solutions agreed in Session 7, plus a scoped PoC document with objectives, timeline, resources, and success criteria.",items:["Target-state architecture diagrams for 2-3 solutions","Architecture Decision Records per priority area","PoC scope: objectives, timeline, and resources needed","Success criteria and go/no-go decision gate definition"]}
+];
+
+function buildDeliverables(){
+  var html='<div class="grid3">';
+  deliverables.forEach(function(d){
+    html+='<div class="card">';
+    html+='<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">';
+    html+='<div style="font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1;margin-right:8px">'+d.title+'</div>';
+    html+='<span class="badge" style="background:'+d.color+';color:'+d.tc+';flex-shrink:0">Week 8</span>';
+    html+='</div>';
+    html+='<div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">'+d.desc+'</div>';
+    html+='<div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:var(--color-text-tertiary);margin-bottom:6px">contents</div>';
+    html+='<ul class="bl">'+d.items.map(function(i){return"<li>"+i+"</li>";}).join("")+'</ul>';
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById("deliverableList").innerHTML=html;
+}
+
+buildSessions();
+buildArtifacts();
+buildDeliverables();
+
+window.toggleSession=function(n){
+  var body=document.getElementById("body"+n);
+  var chv=document.getElementById("chv"+n);
+  if(body.style.display==="block"){body.style.display="none";chv.textContent="+";}
+  else{body.style.display="block";chv.textContent="−";}
+};
+
+document.getElementById("tabBar").addEventListener("click",function(e){
+  var btn=e.target.closest(".tab");
+  if(!btn) return;
+  var id=btn.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  var pane=document.getElementById("pane-"+id);
+  if(pane) pane.classList.add("active");
+});
+})();
+</script>

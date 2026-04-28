@@ -1,0 +1,517 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;overflow-x:auto;scrollbar-width:none;background:var(--color-background-primary);gap:2px}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:11px 12px 9px;font-size:12px;font-weight:400;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap;font-family:var(--font-sans);transition:color .15s}
+.tab:hover{color:var(--color-text-primary)}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:var(--color-text-primary)}
+.pane{display:none;padding:20px}
+.pane.active{display:block}
+.email-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;overflow:hidden;max-width:680px;margin:0 auto}
+.email-meta{background:var(--color-background-secondary);padding:16px 20px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.meta-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;font-size:13px}
+.meta-row:last-child{margin-bottom:0}
+.meta-lbl{color:var(--color-text-tertiary);width:60px;flex-shrink:0;font-weight:500;font-size:12px;padding-top:1px}
+.meta-val{color:var(--color-text-primary);flex:1;line-height:1.5}
+.email-body{padding:24px 28px;font-size:14px;color:var(--color-text-primary);line-height:1.75}
+.email-body p{margin-bottom:14px}
+.email-body p:last-child{margin-bottom:0}
+.agenda-box{background:var(--color-background-secondary);border-left:3px solid var(--color-border-secondary);border-radius:0 8px 8px 0;padding:14px 16px;margin:16px 0}
+.agenda-box .a-title{font-size:12px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+.agenda-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;font-size:13px}
+.agenda-row:last-child{margin-bottom:0}
+.agenda-time{color:var(--color-text-tertiary);width:52px;flex-shrink:0;font-size:12px;padding-top:1px}
+.agenda-item{color:var(--color-text-secondary);flex:1;line-height:1.4}
+.att-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:14px 16px;margin:16px 0}
+.att-box .a-title{font-size:12px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+.att-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;font-size:13px}
+.att-row:last-child{margin-bottom:0}
+.att-role{font-weight:500;color:var(--color-text-primary);flex:1}
+.att-why{color:var(--color-text-secondary);flex:2;font-size:12px;line-height:1.4}
+.att-req{font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px;flex-shrink:0;align-self:flex-start;margin-top:1px}
+.prework-box{background:var(--color-background-secondary);border-left:3px solid #185FA5;border-radius:0 8px 8px 0;padding:14px 16px;margin:16px 0}
+.prework-box .a-title{font-size:12px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+.prework-item{font-size:13px;color:var(--color-text-secondary);padding:4px 0 4px 14px;position:relative;line-height:1.5}
+.prework-item::before{content:"›";position:absolute;left:0;color:var(--color-text-tertiary)}
+.copy-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:7px 14px;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);transition:background .15s}
+.copy-btn:hover{background:var(--color-background-secondary)}
+.copy-btn.copied{color:var(--color-text-success);border-color:var(--color-border-tertiary)}
+.hdr-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:16px 0}
+</style>
+
+<h2 class="sr-only">Microsoft CSA workshop invitation email templates — à la carte model, all 8 sessions</h2>
+
+<div style="padding:18px 20px 14px;border-bottom:0.5px solid var(--color-border-tertiary)">
+  <div style="font-size:11px;font-weight:500;color:#185FA5;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">Microsoft · Customer Solution Architect</div>
+  <div style="font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Workshop Invitation Email Templates</div>
+  <div style="font-size:13px;color:var(--color-text-secondary)">8 standalone templates · à la carte model · each session is self-contained · replace <span style="background:var(--color-background-secondary);padding:1px 5px;border-radius:4px;font-size:12px">[brackets]</span> with customer details</div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-tab="s1">1 · Kickoff</button>
+  <button class="tab" data-tab="s2">2 · Modern Work</button>
+  <button class="tab" data-tab="s3">3 · Security</button>
+  <button class="tab" data-tab="s4">4 · Azure Infra</button>
+  <button class="tab" data-tab="s5">5 · Data &amp; AI</button>
+  <button class="tab" data-tab="s6">6 · Biz Apps</button>
+  <button class="tab" data-tab="s7">7 · Architecture</button>
+  <button class="tab" data-tab="s8">8 · Readout</button>
+</div>
+
+<!-- S1 -->
+<div class="pane active" id="pane-s1">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#F1EFE8;color:#5F5E5A">Executive Alignment</span> <span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s1',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s1">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Microsoft Technology Discovery &amp; Strategy Session — [Company Name]</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[CIO / IT Director / Key Decision Maker name(s)]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Manager] · [Any additional stakeholders from your side]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you and your team to a <strong>Microsoft Technology Discovery &amp; Strategy Session</strong> — a focused 60-minute conversation designed to help us understand your current environment, your business priorities, and where Microsoft technology can help you move faster, reduce risk, and do more with what you already have.</p>
+    <p>This session is completely tailored to [Company Name]. There's no sales pitch and no obligation — our goal is simply to listen, map your landscape, and identify the areas where we can be most useful to you.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–5 min</span><span class="agenda-item">Introductions and session objectives</span></div>
+      <div class="agenda-row"><span class="agenda-time">5–15 min</span><span class="agenda-item">Your business goals, strategic priorities, and key IT challenges</span></div>
+      <div class="agenda-row"><span class="agenda-time">15–25 min</span><span class="agenda-item">Overview of the Microsoft technology landscape and opportunity areas most relevant to you</span></div>
+      <div class="agenda-row"><span class="agenda-time">25–40 min</span><span class="agenda-item">Mapping your current tech stack — identifying gaps and alignment with business outcomes</span></div>
+      <div class="agenda-row"><span class="agenda-time">40–50 min</span><span class="agenda-item">Agreeing on priority topics for any follow-on focused sessions</span></div>
+      <div class="agenda-row"><span class="agenda-time">50–60 min</span><span class="agenda-item">Next steps, follow-on session options, and key contacts confirmed</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> A clear picture of your top 3–5 technology priority areas, an agreed set of follow-on topics if you'd like to go deeper, and a shared understanding of where Microsoft can add the most value for [Company Name].</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">CIO / IT Director</span><span class="att-why">Sets strategic direction — their priorities shape everything we discuss and all follow-on work</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Provides context on current tools, licensing, and day-to-day IT challenges</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">CEO / COO (optional)</span><span class="att-why">Valuable if business transformation or growth is a key driver for this conversation</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+      <div class="att-row"><span class="att-role">CISO / Security Lead (optional)</span><span class="att-why">Useful if security or compliance is a known priority area</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Optional pre-work (takes less than 10 minutes)</div>
+      <div class="prework-item">Jot down your top 3 business priorities for the next 12 months</div>
+      <div class="prework-item">Note any technology pain points or frustrations your team faces today</div>
+      <div class="prework-item">Have a rough sense of your current Microsoft licenses (M365 plan, any Azure usage)</div>
+    </div>
+
+    <p>You're welcome to join this as a one-off session — or, if you find it valuable, we can schedule focused follow-on workshops on specific topics such as security, cloud infrastructure, AI readiness, or business automation. Entirely your choice.</p>
+    <p>Please feel free to forward this invitation to any colleagues you feel should be part of the conversation.</p>
+    <p>Looking forward to connecting, [First Name]. Please accept the calendar invite below or let me know if you'd prefer a different time.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S2 -->
+<div class="pane" id="pane-s2">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span> <span class="badge" style="background:#EEEDFE;color:#534AB7">Technical</span> <span class="badge" style="background:#E1F5EE;color:#0F6E56">Education</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s2',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s2">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Microsoft Modern Work Assessment — Identity, Devices, M365 &amp; Copilot Readiness</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[IT Manager name] · [IT Admin / Systems Administrator name(s)]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Director if appropriate]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you to a focused <strong>Microsoft Modern Work Assessment</strong> — a 60-minute technical session where we'll review your current Microsoft 365 environment and identify practical improvements across identity, device management, productivity apps, and AI readiness.</p>
+    <p>This session is designed for IT professionals. We'll look at what you have configured today, benchmark it against best practices, and leave you with a clear scorecard and a list of prioritized quick wins — most of which won't require additional licensing.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–5 min</span><span class="agenda-item">Recap of context and today's scope</span></div>
+      <div class="agenda-row"><span class="agenda-time">5–20 min</span><span class="agenda-item">Identity review: MFA coverage, Conditional Access policies, SSO apps, SSPR, and PIM status</span></div>
+      <div class="agenda-row"><span class="agenda-time">20–30 min</span><span class="agenda-item">Device management: Intune coverage, compliance policies, and Autopilot readiness</span></div>
+      <div class="agenda-row"><span class="agenda-time">30–40 min</span><span class="agenda-item">M365 app adoption: Teams, SharePoint, OneDrive, and Exchange Online usage and gaps</span></div>
+      <div class="agenda-row"><span class="agenda-time">40–50 min</span><span class="agenda-item">Microsoft 365 Copilot readiness: prerequisites, data governance, and licensing review</span></div>
+      <div class="agenda-row"><span class="agenda-time">50–60 min</span><span class="agenda-item">Score the assessment together and agree on the top 3 quick wins to tackle first</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> An identity maturity scorecard across 5 dimensions, an M365 feature adoption heatmap, a Copilot readiness rating (Red / Amber / Green), and a prioritized list of quick wins with effort and impact ratings.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Owns the M365 environment decisions — critical for scoring and prioritizing outcomes</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Admin / Systems Administrator</span><span class="att-why">Has hands-on access to Entra ID, Intune, and M365 admin center — their knowledge makes the assessment accurate</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Director</span><span class="att-why">Useful for prioritization decisions if budget or licensing changes may come up</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">Security / Compliance Lead</span><span class="att-why">Helpful if Conditional Access or Purview data governance topics are in scope</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please bring or prepare before the session</div>
+      <div class="prework-item">Export the M365 admin center usage report: users, assigned licenses, and active usage (last 30 days)</div>
+      <div class="prework-item">Note the current device management approach: are devices Intune-managed, domain-joined, unmanaged, or a mix?</div>
+      <div class="prework-item">Take a screenshot of the current Microsoft Secure Score from the Defender or Entra portal</div>
+    </div>
+
+    <p>This session works as a standalone engagement — you don't need to commit to anything before or after it. If the findings are useful and you'd like to go deeper on any area (such as security, Azure infrastructure, or AI), we can schedule that separately at a time that suits you.</p>
+    <p>Let me know if you have any questions before the session, or if you'd like to adjust the focus areas to match your current priorities.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S3 -->
+<div class="pane" id="pane-s3">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span> <span class="badge" style="background:#EEEDFE;color:#534AB7">Technical</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s3',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s3">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Microsoft Security &amp; Zero Trust Assessment — [Company Name]</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[CISO / Security Lead] · [IT Manager]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[CIO / IT Director] · [IT Admin with security responsibilities]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you to a <strong>Microsoft Security &amp; Zero Trust Assessment</strong> — a 60-minute session where we'll review your current security posture, benchmark it against the Zero Trust framework, and identify your highest-priority gaps and quick wins.</p>
+    <p>Cybersecurity threats targeting organizations of all sizes have increased significantly. This session gives you an honest, no-obligation view of where [Company Name] stands today — and a clear, actionable path to improving your defenses using tools you may already be licensed for.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–8 min</span><span class="agenda-item">Zero Trust framework overview and why it matters for organizations of your size</span></div>
+      <div class="agenda-row"><span class="agenda-time">8–16 min</span><span class="agenda-item">Live review of your Microsoft Secure Score — current posture, trend, and top recommendations</span></div>
+      <div class="agenda-row"><span class="agenda-time">16–31 min</span><span class="agenda-item">Zero Trust maturity assessment across all 6 pillars: Identity, Devices, Apps, Data, Network, Infrastructure</span></div>
+      <div class="agenda-row"><span class="agenda-time">31–41 min</span><span class="agenda-item">Defender XDR coverage review: what's deployed, licensed but unused, and not yet in scope</span></div>
+      <div class="agenda-row"><span class="agenda-time">41–49 min</span><span class="agenda-item">Microsoft Sentinel discussion: SIEM/SOAR readiness, value, and ROI for your environment</span></div>
+      <div class="agenda-row"><span class="agenda-time">49–55 min</span><span class="agenda-item">Microsoft Purview: compliance posture, DLP policies, and sensitivity label adoption</span></div>
+      <div class="agenda-row"><span class="agenda-time">55–60 min</span><span class="agenda-item">Prioritize top 5 security gaps and agree on 30/60/90-day quick win actions</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> A Zero Trust maturity score across all 6 pillars, a Defender XDR coverage gap map, your top 5 critical security gaps with risk ratings, and a quick win remediation list organized by 30, 60, and 90-day horizons.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">CISO / Security Lead</span><span class="att-why">Owns security strategy and risk decisions — essential for scoring and prioritizing outcomes</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Understands the current tool stack and has context on past incidents and audit findings</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Admin (security-focused)</span><span class="att-why">Has direct access to Defender portal, Entra ID, and Purview — their input makes the assessment precise</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">CIO / IT Director</span><span class="att-why">Valuable for risk conversations and any licensing or investment decisions that arise</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">Compliance / Legal representative</span><span class="att-why">Useful if regulatory compliance (GDPR, ISO 27001, SOC2) is a driver for this session</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please bring or prepare before the session</div>
+      <div class="prework-item">Export the current Microsoft Secure Score from the Defender portal (screenshot or report)</div>
+      <div class="prework-item">List of current security tools in use: SIEM, EDR/antivirus, email gateway, firewall, and vulnerability scanner</div>
+      <div class="prework-item">Any recent security incidents, pen test results, or compliance audit findings you're comfortable sharing</div>
+    </div>
+
+    <p>This is a standalone session — no prior workshops required. If you find it valuable, we can follow it up with a targeted deep dive on Microsoft Sentinel, Defender configuration, or your compliance posture. Your call.</p>
+    <p>Given the sensitivity of the topics we'll cover, everything discussed in this session remains strictly confidential and is solely for the purpose of helping you improve your security posture.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S4 -->
+<div class="pane" id="pane-s4">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span> <span class="badge" style="background:#EEEDFE;color:#534AB7">Technical</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s4',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s4">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Azure Infrastructure &amp; Cloud Readiness Assessment — [Company Name]</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[IT Manager] · [Infrastructure Lead / Systems Administrator]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Director] · [Cloud Architect if applicable]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you to an <strong>Azure Infrastructure &amp; Cloud Readiness Assessment</strong> — a 60-minute technical session where we'll review your current on-premises and Azure environment, assess your governance and resilience posture, and identify the most practical next steps for your cloud journey.</p>
+    <p>Whether you're just starting to explore Azure, already running workloads in the cloud, or somewhere in between — this session will give you an honest view of where you stand and where the highest-value opportunities are for [Company Name].</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–10 min</span><span class="agenda-item">Current infrastructure overview: on-premises, Azure, and hybrid topology walk-through</span></div>
+      <div class="agenda-row"><span class="agenda-time">10–22 min</span><span class="agenda-item">Azure governance deep dive: subscriptions, management groups, RBAC, policies, and cost management</span></div>
+      <div class="agenda-row"><span class="agenda-time">22–32 min</span><span class="agenda-item">Network and connectivity: VNet topology, firewall, VPN or ExpressRoute, and DNS strategy</span></div>
+      <div class="agenda-row"><span class="agenda-time">32–42 min</span><span class="agenda-item">Compute and storage review: VMs, App Service, Blob/Files, and Azure Virtual Desktop</span></div>
+      <div class="agenda-row"><span class="agenda-time">42–50 min</span><span class="agenda-item">Monitoring and automation: Azure Monitor, Log Analytics, and Automation Account coverage</span></div>
+      <div class="agenda-row"><span class="agenda-time">50–60 min</span><span class="agenda-item">BCDR deep dive: backup coverage, Site Recovery configuration, and tested RTO/RPO actuals</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> A cloud maturity rating (Aware / Adopting / Optimizing / Transforming), a migration candidate workload list by tier, a BCDR risk register with coverage gaps, and a FinOps opportunity estimate for potential annual cost savings.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Provides strategic context on cloud direction, budget, and workload priorities</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Infrastructure / Systems Admin</span><span class="att-why">Has direct knowledge of the current server estate, Azure config, and backup setup — the most technically critical attendee for this session</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Network Administrator</span><span class="att-why">Helpful for the connectivity and VNet topology portion of the session</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">IT Director</span><span class="att-why">Valuable if cloud strategy or investment decisions are likely to surface during the session</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please bring or prepare before the session</div>
+      <div class="prework-item">Azure subscription inventory: subscription names, purposes, and last 90 days of cost and usage data</div>
+      <div class="prework-item">On-premises server inventory: OS, role, age, virtualization platform (VMware / Hyper-V), and criticality rating</div>
+      <div class="prework-item">Current backup strategy documentation and the date and result of your most recent DR test or recovery drill</div>
+    </div>
+
+    <p>This session stands alone — no prior workshops are needed. If useful, we can schedule follow-on sessions on specific topics such as Azure Landing Zone design, BCDR planning, or migration project scoping.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S5 -->
+<div class="pane" id="pane-s5">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#E1F5EE;color:#0F6E56">Education</span> <span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span> <span class="badge" style="background:#FAEEDA;color:#854F0B">Executive Alignment</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s5',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s5">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Data, Analytics &amp; AI Strategy Session — Microsoft Fabric, Power BI &amp; Copilot Opportunities</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[CIO / IT Director] · [Business Unit Owners / Department Heads]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Manager] · [Data or Analytics Lead if applicable]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you to a <strong>Data, Analytics &amp; AI Strategy Session</strong> — a 60-minute session designed for both business and IT leaders. We'll map your current data landscape, explore what Microsoft's AI platform can realistically do for [Company Name], and identify the most valuable use cases to pursue first.</p>
+    <p>AI is moving fast and the opportunities are real — but so is the risk of investing in the wrong areas or moving without proper governance. This session is designed to cut through the noise and give you a practical, grounded view of where to start.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–10 min</span><span class="agenda-item">Current data landscape: where your data lives, who uses it, and what business decisions it currently drives</span></div>
+      <div class="agenda-row"><span class="agenda-time">10–20 min</span><span class="agenda-item">Reporting and analytics review: current tools, gaps, and Power BI adoption status</span></div>
+      <div class="agenda-row"><span class="agenda-time">20–30 min</span><span class="agenda-item">Microsoft Fabric overview: unified analytics platform, OneLake, and licensing model explained</span></div>
+      <div class="agenda-row"><span class="agenda-time">30–38 min</span><span class="agenda-item">Azure OpenAI and Microsoft Copilot capabilities: live demonstration and Q&amp;A</span></div>
+      <div class="agenda-row"><span class="agenda-time">38–50 min</span><span class="agenda-item">Use case ideation workshop: identify, discuss, and score your top AI and automation opportunities</span></div>
+      <div class="agenda-row"><span class="agenda-time">50–55 min</span><span class="agenda-item">AI governance and Responsible AI: what you need in place before deploying AI at scale</span></div>
+      <div class="agenda-row"><span class="agenda-time">55–60 min</span><span class="agenda-item">Prioritize top 3 use cases and agree on next steps</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> A data maturity score across 5 dimensions, your top 5 AI and Copilot use cases scored by effort and business impact, a Microsoft Fabric adoption roadmap (Crawl / Walk / Run), and an AI governance checklist with clear next steps.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">CIO / Senior IT Leader</span><span class="att-why">Sets the data and AI strategic direction — essential for prioritizing investment areas</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Business Unit Owner(s)</span><span class="att-why">Their process pain points and questions are what unlock the most impactful AI use cases — this session is most valuable with them in the room</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Provides technical context on current data tools and infrastructure to ground the AI strategy</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Data / BI Analyst or Manager</span><span class="att-why">Highly valuable if Power BI, reporting, or data governance is a focus area</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">CFO / Finance representative</span><span class="att-why">Useful if financial reporting, forecasting, or operational analytics is a key use case</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please bring or prepare before the session</div>
+      <div class="prework-item">List of current BI and reporting tools your team uses: Excel, Power BI, Tableau, Qlik, or others</div>
+      <div class="prework-item">Your top 3–5 business decisions that are data-driven today — or that urgently need better data to make</div>
+      <div class="prework-item">Any existing AI, automation, or machine learning experiments already underway at [Company Name]</div>
+    </div>
+
+    <p>This is a standalone session — no prior workshops needed. The mix of business and IT perspectives in the room is what makes it most productive, so please do encourage your business unit leaders to attend.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S6 -->
+<div class="pane" id="pane-s6">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#E1F5EE;color:#0F6E56">Education</span> <span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s6',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s6">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Business Apps &amp; Process Automation Workshop — Power Platform, Dynamics 365 &amp; Copilot Studio</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[Business Unit Owners] · [IT Manager]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Admin] · [Operations / Process Owner if applicable]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'd like to invite you and your team to a <strong>Business Apps &amp; Process Automation Workshop</strong> — a practical 60-minute session where we'll identify manual processes that are costing you time and money, explore what Microsoft Power Platform and Dynamics 365 can automate or simplify, and give you a clear picture of where to start.</p>
+    <p>This session is intentionally designed for both business and IT stakeholders. The most valuable insights come from understanding where time is being wasted on the ground — not just from the IT team's perspective.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–10 min</span><span class="agenda-item">Business process discovery: where is the most time, effort, or manual work being spent today?</span></div>
+      <div class="agenda-row"><span class="agenda-time">10–18 min</span><span class="agenda-item">Power Apps showcase: 3 real-world examples relevant to your industry and team size</span></div>
+      <div class="agenda-row"><span class="agenda-time">18–30 min</span><span class="agenda-item">Power Automate: review current usage and identify your top automation targets</span></div>
+      <div class="agenda-row"><span class="agenda-time">30–38 min</span><span class="agenda-item">Power Platform governance: CoE setup, DLP policies, environments, and licensing explained</span></div>
+      <div class="agenda-row"><span class="agenda-time">38–46 min</span><span class="agenda-item">Dynamics 365 tour: Sales, Customer Service, and Business Central modules overview</span></div>
+      <div class="agenda-row"><span class="agenda-time">46–54 min</span><span class="agenda-item">Copilot Studio live demo: building a custom AI assistant in under 5 minutes</span></div>
+      <div class="agenda-row"><span class="agenda-time">54–60 min</span><span class="agenda-item">Prioritize top 3 opportunities and agree on the quick win to build in the next 2 weeks</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> Your top 10 automation opportunities ranked by effort and business impact, a Power Platform governance maturity score, a Dynamics 365 workload fit map, a Copilot Studio pilot use case, and a quick win Power Automate flow to build immediately.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">Business Unit Owner(s)</span><span class="att-why">The most critical attendees — they know exactly where the manual work, bottlenecks, and wasted effort are. Without them, the session has significantly less impact</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Provides governance context, licensing information, and technical feasibility input</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Operations / Process Owner</span><span class="att-why">Valuable for identifying cross-department processes that cut across teams and systems</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">IT Admin</span><span class="att-why">Helpful for reviewing current Power Platform usage stats from the M365 admin center</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">Sales / Finance / HR lead</span><span class="att-why">Relevant if Dynamics 365 Sales, Business Central, or HR modules are likely to come up</span><span class="att-req badge" style="background:#F1EFE8;color:#5F5E5A">Optional</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please bring or prepare before the session</div>
+      <div class="prework-item">List your top 5–10 manual or paper-based processes — anything your team does repeatedly that feels like it should be automated</div>
+      <div class="prework-item">Note your current line-of-business tools: CRM, ERP, HR system, ticketing, field service — and whether you're satisfied with them</div>
+      <div class="prework-item">Pull the Power Apps and Power Automate usage report from the M365 admin center if available</div>
+    </div>
+
+    <p>This session stands alone — no prior sessions are required. It's particularly useful for organizations looking to reduce manual work, modernize legacy processes, or explore whether Dynamics 365 is a better fit than their current CRM or ERP.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S7 -->
+<div class="pane" id="pane-s7">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#EEEDFE;color:#534AB7">Technical</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s7',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s7">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Architecture Deep Dive — [Topic 1] &amp; [Topic 2] · Technical Design Session</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[IT Manager] · [IT Admin / Infrastructure Lead]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[Cloud Architect / DevOps Lead if applicable]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>Following our earlier conversations, I'd like to invite you and your technical team to an <strong>Architecture Deep Dive</strong> — a focused 60-minute session where we'll work through the detailed technical design for your top priority areas, define target-state architectures, and scope any proof-of-concept work.</p>
+    <p>This is a working session, not a presentation. Come prepared to discuss specifics — we'll be sketching architecture diagrams, making design decisions, and agreeing on implementation sequencing together.</p>
+    <p><strong>Priority areas for this session:</strong> [Insert agreed priority areas, e.g., "Azure Landing Zone design and Microsoft Sentinel deployment scope"]. These were agreed based on our earlier assessment findings.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–5 min</span><span class="agenda-item">Recap of top priority areas identified and rationale for focus</span></div>
+      <div class="agenda-row"><span class="agenda-time">5–25 min</span><span class="agenda-item">Deep dive — Priority Area 1: current state, target state architecture, options, and design decision</span></div>
+      <div class="agenda-row"><span class="agenda-time">25–40 min</span><span class="agenda-item">Deep dive — Priority Area 2: same structured format</span></div>
+      <div class="agenda-row"><span class="agenda-time">40–50 min</span><span class="agenda-item">Priority Area 3 if time permits</span></div>
+      <div class="agenda-row"><span class="agenda-time">50–55 min</span><span class="agenda-item">PoC or pilot scope discussion: what, who, how long, and how we'll measure success</span></div>
+      <div class="agenda-row"><span class="agenda-time">55–60 min</span><span class="agenda-item">Next steps and confirmation of follow-on actions and owners</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> Documented target-state architecture for your top 2–3 priority areas, Architecture Decision Records (ADRs), a signed-off PoC scope document, an implementation sequencing plan with effort estimates, and technical inputs ready for your strategic roadmap.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Decision-making authority for architecture choices — their sign-off on design decisions is required</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Admin / Infrastructure Lead</span><span class="att-why">Technical depth is critical here — they need to be able to answer and challenge specific configuration and design questions in real time</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Cloud / DevOps Engineer</span><span class="att-why">Highly valuable for any discussions touching IaC, pipelines, or developer platform topics</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">Security Lead</span><span class="att-why">Required if any priority area involves Sentinel, Defender, Zero Trust architecture, or identity design</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+    </div>
+
+    <div class="prework-box">
+      <div class="a-title">Pre-work — please prepare before the session</div>
+      <div class="prework-item">Review and confirm the agreed priority areas list — flag any changes or reprioritizations before the session</div>
+      <div class="prework-item">Submit your technical questions list to me at least 48 hours before the session so I can prepare detailed answers and reference architectures</div>
+      <div class="prework-item">Bring any existing architecture diagrams, network topology documents, or infrastructure diagrams you have — even informal ones help</div>
+    </div>
+
+    <p>This is intentionally a technical working session. Executive stakeholders are welcome but should expect a detailed architecture-level conversation. If a separate executive-facing readout is needed after this session, we can arrange that as part of Session 8.</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<!-- S8 -->
+<div class="pane" id="pane-s8">
+<div class="hdr-bar">
+  <div><span class="badge" style="background:#FAEEDA;color:#854F0B">Executive Alignment</span> <span class="badge" style="background:#E6F1FB;color:#185FA5">Discovery</span></div>
+  <button class="copy-btn" onclick="copyEmail('email-s8',this)">Copy email text</button>
+</div>
+<div class="email-wrap" id="email-s8">
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-lbl">Subject</span><span class="meta-val">Invitation: Microsoft Technology Assessment — Findings Readout &amp; Strategic Roadmap · [Company Name]</span></div>
+    <div class="meta-row"><span class="meta-lbl">To</span><span class="meta-val">[CIO / IT Director] · [CISO if applicable] · [CEO / COO if applicable]</span></div>
+    <div class="meta-row"><span class="meta-lbl">CC</span><span class="meta-val">[IT Manager] · [Business Unit Owners] · [Your Microsoft account team]</span></div>
+    <div class="meta-row"><span class="meta-lbl">When</span><span class="meta-val">[Date] · [Time] · 60 minutes · Microsoft Teams (link below)</span></div>
+  </div>
+  <div class="email-body">
+    <p>Hi [First Name],</p>
+    <p>I'm pleased to invite you and your leadership team to the <strong>Microsoft Technology Assessment — Findings Readout &amp; Strategic Roadmap</strong> for [Company Name].</p>
+    <p>This session brings together everything we've discovered and assessed [across our recent sessions / over the past few weeks — adjust to reflect your engagement]. We'll present consolidated findings across your full Microsoft environment, walk through a prioritized set of recommendations, and present a practical 12-month technology roadmap built around your business goals.</p>
+    <p>This is a decision-oriented session. We'll ask you to agree on the top priority initiatives and next steps — so please ensure the right decision-makers are in the room.</p>
+
+    <div class="agenda-box">
+      <div class="a-title">Session agenda — 60 minutes</div>
+      <div class="agenda-row"><span class="agenda-time">0–5 min</span><span class="agenda-item">Welcome and recap of the assessment journey</span></div>
+      <div class="agenda-row"><span class="agenda-time">5–13 min</span><span class="agenda-item">Overall findings summary: maturity scores and key metrics across all assessed areas</span></div>
+      <div class="agenda-row"><span class="agenda-time">13–20 min</span><span class="agenda-item">Top risks and critical gaps — presented in business impact language, not technical jargon</span></div>
+      <div class="agenda-row"><span class="agenda-time">20–30 min</span><span class="agenda-item">Prioritized recommendations: Quick Wins, 6-month projects, and 12-month strategic investments</span></div>
+      <div class="agenda-row"><span class="agenda-time">30–40 min</span><span class="agenda-item">12-month technology roadmap — organized by quarter, pillar, and investment tier</span></div>
+      <div class="agenda-row"><span class="agenda-time">40–45 min</span><span class="agenda-item">Microsoft investment and licensing guidance with ROI indicators</span></div>
+      <div class="agenda-row"><span class="agenda-time">45–55 min</span><span class="agenda-item">Open Q&amp;A and stakeholder discussion</span></div>
+      <div class="agenda-row"><span class="agenda-time">55–60 min</span><span class="agenda-item">Agree next steps: owners, timelines, and follow-on engagements</span></div>
+    </div>
+
+    <p><strong>What you'll leave with:</strong> An executive summary report, a full technical assessment report, a visual 12-month technology roadmap, a 90-day quick wins action plan with named owners, Microsoft licensing guidance with investment estimates, and a scoped follow-on engagement proposal.</p>
+    <p>The executive summary report and draft roadmap will be shared with you <strong>24–48 hours before this session</strong> so you have time to review and come prepared with questions.</p>
+
+    <div class="att-box">
+      <div class="a-title">Recommended attendees from your side</div>
+      <div class="att-row"><span class="att-role">CIO / IT Director</span><span class="att-why">Must be present — roadmap sign-off and initiative prioritization decisions require their authority</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">IT Manager</span><span class="att-why">Has attended the full assessment series and provides continuity and technical context for the leadership team</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">Business Unit Owners</span><span class="att-why">Their buy-in on automation, AI, and business app recommendations is essential for the roadmap to be actionable</span><span class="att-req badge" style="background:#E6F1FB;color:#185FA5">Required</span></div>
+      <div class="att-row"><span class="att-role">CEO / COO</span><span class="att-why">Highly recommended when the roadmap includes significant investment decisions or major transformation initiatives</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">CFO / Finance Lead</span><span class="att-why">Valuable for licensing investment discussions and ROI conversations around the recommended changes</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+      <div class="att-row"><span class="att-role">CISO / Security Lead</span><span class="att-why">Required if security initiatives are among the top priorities in the roadmap</span><span class="att-req badge" style="background:#FAEEDA;color:#854F0B">Recommended</span></div>
+    </div>
+
+    <p>There is no pre-work required for this session — we've taken care of the preparation. Just come ready to review, ask questions, and make decisions.</p>
+    <p>This is the culmination of our work together and the starting point for what comes next. I'm looking forward to presenting what we've found and working with you on the path forward for [Company Name].</p>
+    <hr class="divider">
+    <p style="font-size:13px;color:var(--color-text-secondary)">Best regards,<br><strong>[Your Name]</strong><br>Customer Solution Architect · Microsoft<br>[Email] · [Phone] · [LinkedIn]</p>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+document.getElementById("tabBar").addEventListener("click",function(e){
+  var btn=e.target.closest(".tab");
+  if(!btn) return;
+  var id=btn.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  var pane=document.getElementById("pane-"+id);
+  if(pane) pane.classList.add("active");
+});
+
+window.copyEmail=function(id,btn){
+  var el=document.getElementById(id);
+  if(!el) return;
+  var text=el.innerText||el.textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent="Copied!";
+      btn.classList.add("copied");
+      setTimeout(function(){btn.textContent="Copy email text";btn.classList.remove("copied");},2000);
+    });
+  }
+};
+})();
+</script>

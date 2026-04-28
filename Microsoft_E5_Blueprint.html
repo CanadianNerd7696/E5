@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Microsoft E5 — Security Architecture Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#00cfff;
+  --ink2:#7ee8ff;
+  --ink3:#b8f0ff;
+  --ink4:rgba(0,207,255,0.35);
+  --ink5:rgba(0,207,255,0.12);
+  --paper:#03111e;
+  --paper2:#041825;
+  --paper3:#061f30;
+  --red:#ff4466;
+  --green:#00ff88;
+  --amber:#ffcc00;
+  --purple:#bb88ff;
+  --pink:#ff66cc;
+  --orange:#ff8844;
+  --teal:#00ddbb;
+  --white:#e8f8ff;
+  --dim:rgba(0,207,255,0.5);
+  --grid:rgba(0,207,255,0.055);
+}
+
+html,body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  min-height:100vh;
+  overflow-x:auto;
+}
+
+/* ── Blueprint grid background ── */
+body::before{
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(rgba(0,207,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,207,255,0.018) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+/* ── Canvas ── */
+.blueprint{
+  position:relative; z-index:1;
+  min-width:1400px;
+  padding:28px 32px 100px;
+}
+
+/* ── Outer frame ── */
+.frame{
+  border:2px solid var(--ink4);
+  box-shadow:0 0 0 6px var(--paper), 0 0 0 8px var(--ink4), inset 0 0 60px rgba(0,207,255,0.03);
+  padding:20px;
+  position:relative;
+}
+
+/* Corner crosses */
+.frame::before,.frame::after,
+.frame-tl,.frame-tr,.frame-bl,.frame-br{
+  content:'';
+  position:absolute;
+  width:20px; height:20px;
+  border-color:var(--ink);
+  border-style:solid;
+}
+.frame::before{ top:-1px; left:-1px; border-width:2px 0 0 2px; }
+.frame::after{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
+.frame-bl{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; }
+.frame-br{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+
+/* ── Title header ── */
+.bp-header{
+  display:flex; align-items:stretch; gap:0;
+  border:1px solid var(--ink4);
+  margin-bottom:20px;
+}
+.bp-header-main{
+  flex:1; padding:14px 20px;
+  border-right:1px solid var(--ink4);
+}
+.bp-title{
+  font-family:'Orbitron',monospace;
+  font-size:22px; font-weight:900;
+  color:var(--white);
+  letter-spacing:.05em;
+  text-shadow:0 0 20px var(--ink);
+  line-height:1.1;
+}
+.bp-subtitle{
+  font-size:11px; color:var(--dim);
+  letter-spacing:.1em; margin-top:4px;
+}
+.bp-meta{
+  display:grid; grid-template-columns:repeat(5,1fr);
+  width:600px; flex-shrink:0;
+}
+.bp-meta-cell{
+  border-left:1px solid var(--ink4);
+  padding:8px 12px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.bp-meta-cell:not(:last-child){ border-right:none; }
+.bp-meta-label{ font-size:9px; color:var(--dim); letter-spacing:.12em; }
+.bp-meta-val{ font-size:11px; color:var(--ink2); margin-top:2px; font-weight:600; }
+
+/* ── Layer label ── */
+.layer-label{
+  display:flex; align-items:center; gap:10px;
+  font-size:10px; letter-spacing:.15em; color:var(--dim);
+  margin:14px 0 8px;
+}
+.layer-label::before,.layer-label::after{
+  content:''; flex:1; height:1px; background:var(--ink4);
+}
+.layer-label .ln{ color:var(--ink); font-weight:600; white-space:nowrap; }
+
+/* ── Connector arrows between layers ── */
+.connector-row{
+  display:flex; justify-content:center; align-items:center;
+  height:28px; position:relative; margin:0;
+}
+.connector-row::before{
+  content:''; position:absolute;
+  left:50%; top:0; bottom:0; width:1px;
+  background:linear-gradient(to bottom, var(--ink4), var(--ink));
+  transform:translateX(-50%);
+}
+.connector-row .arrowhead{
+  position:absolute; bottom:0; left:50%;
+  transform:translateX(-50%);
+  width:0; height:0;
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-top:7px solid var(--ink);
+}
+.connector-row .label{
+  background:var(--paper); padding:0 8px;
+  font-size:9px; color:var(--ink); letter-spacing:.08em; z-index:1;
+  border:1px solid var(--ink4); border-radius:2px;
+}
+
+/* ── Grid layouts ── */
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.g52{display:grid;grid-template-columns:5fr 2fr;gap:8px}
+.g33{display:grid;grid-template-columns:3fr 3fr 2fr;gap:8px}
+
+/* ── THREAT BAR ── */
+.threat-bar{
+  background:linear-gradient(90deg,rgba(255,50,80,0.12),rgba(255,100,50,0.08),rgba(255,50,80,0.12));
+  border:1px solid rgba(255,50,80,0.4);
+  padding:12px 16px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  position:relative; overflow:hidden;
+}
+.threat-bar::before{
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(
+    45deg, transparent, transparent 6px,
+    rgba(255,50,80,0.04) 6px, rgba(255,50,80,0.04) 12px
+  );
+}
+.threat-bar-title{
+  font-family:'Orbitron',monospace; font-size:10px; font-weight:700;
+  color:var(--red); letter-spacing:.12em; z-index:1;
+}
+.ttag{
+  font-size:9px; padding:2px 7px;
+  background:rgba(255,50,80,0.12);
+  border:1px solid rgba(255,50,80,0.3);
+  color:#ff8899; letter-spacing:.06em; z-index:1;
+}
+
+/* ── Section wrapper ── */
+.section-wrap{
+  border:1px solid var(--ink4);
+  padding:12px;
+  position:relative;
+  background:var(--ink5);
+}
+.section-wrap+.section-wrap{ margin-top:8px; }
+
+.section-tag{
+  position:absolute; top:-10px; left:12px;
+  background:var(--paper); padding:0 8px;
+  font-size:9px; letter-spacing:.12em;
+  border:1px solid var(--ink4);
+}
+
+/* ── Card ── */
+.card{
+  border:1px solid var(--ink4);
+  padding:10px 10px 8px 12px;
+  background:var(--paper2);
+  position:relative; overflow:hidden;
+  height:100%;
+  display:flex; flex-direction:column;
+  transition:border-color .2s, box-shadow .2s;
+}
+.card:hover{
+  border-color:var(--ink);
+  box-shadow:0 0 12px rgba(0,207,255,0.15), inset 0 0 20px rgba(0,207,255,0.04);
+}
+.card-glow{
+  position:absolute; top:0; left:0; right:0; height:1px;
+}
+.card-id{
+  position:absolute; top:5px; right:8px;
+  font-size:8px; color:var(--ink4); letter-spacing:.08em;
+}
+.card-title{
+  font-size:11px; font-weight:600; color:var(--white);
+  letter-spacing:.04em; margin-bottom:2px; line-height:1.3;
+  padding-right:32px;
+}
+.card-sub{
+  font-size:9px; color:var(--teal);
+  letter-spacing:.06em; margin-bottom:7px;
+}
+.card-list{
+  list-style:none; flex:1;
+}
+.card-list li{
+  font-size:9.5px; color:var(--ink3);
+  padding:1.5px 0 1.5px 11px;
+  position:relative; line-height:1.4;
+  border-bottom:1px solid rgba(0,207,255,0.05);
+}
+.card-list li:last-child{border-bottom:none}
+.card-list li::before{
+  content:'›'; position:absolute; left:0;
+  color:var(--dim); font-size:10px;
+}
+.card-tags{
+  display:flex; flex-wrap:wrap; gap:3px; margin-top:7px;
+}
+.ctag{
+  font-size:8.5px; padding:1px 5px;
+  border:1px solid var(--ink4);
+  color:var(--dim); letter-spacing:.04em;
+}
+
+/* ── Full-width card ── */
+.card-full{
+  border:1px solid var(--ink4);
+  padding:10px 14px 10px 12px;
+  background:var(--paper2);
+  position:relative; overflow:hidden;
+  margin-top:8px;
+}
+.card-full:hover{border-color:var(--ink);box-shadow:0 0 12px rgba(0,207,255,0.1)}
+.card-full .card-title{padding-right:0}
+.two-col{columns:2;column-gap:24px;list-style:none}
+.two-col li{
+  font-size:9.5px; color:var(--ink3);
+  padding:1.5px 0 1.5px 11px;
+  position:relative; line-height:1.4;
+  break-inside:avoid;
+  border-bottom:1px solid rgba(0,207,255,0.04);
+}
+.two-col li::before{content:'›';position:absolute;left:0;color:var(--dim)}
+
+/* ── Copilot strip ── */
+.copilot-strip{
+  border:1px solid rgba(0,221,187,0.4);
+  background:linear-gradient(90deg,rgba(0,221,187,0.08),rgba(187,136,255,0.08));
+  padding:10px 14px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+  margin-bottom:10px; position:relative;
+}
+.copilot-strip::before{
+  content:'AI'; position:absolute; right:12px; top:50%;
+  transform:translateY(-50%);
+  font-family:'Orbitron',monospace; font-size:28px; font-weight:900;
+  color:rgba(0,221,187,0.08); letter-spacing:.2em;
+}
+.copilot-title{
+  font-family:'Orbitron',monospace; font-size:11px; font-weight:700;
+  color:var(--teal); letter-spacing:.08em; white-space:nowrap;
+}
+.copilot-desc{font-size:9.5px;color:var(--ink2);flex:1;min-width:180px}
+.ai-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ai-tag{
+  font-size:8.5px; padding:2px 7px;
+  border:1px solid rgba(0,221,187,0.3);
+  color:var(--teal); letter-spacing:.05em;
+}
+
+/* ── ZT banner ── */
+.zt-banner{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  border:1px solid rgba(187,136,255,0.3);
+  background:rgba(187,136,255,0.06);
+  padding:8px 14px; margin-bottom:10px;
+}
+.zt-title{
+  font-family:'Orbitron',monospace; font-size:9px; font-weight:700;
+  color:var(--purple); letter-spacing:.12em;
+}
+.zt-pill{
+  font-size:9px; padding:2px 9px;
+  border:1px solid rgba(187,136,255,0.3);
+  color:var(--purple); letter-spacing:.06em;
+}
+
+/* ── KPI row ── */
+.kpi-row{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:8px;
+  margin-bottom:12px;
+}
+.kpi{
+  border:1px solid var(--ink4);
+  background:var(--paper2);
+  padding:10px 8px; text-align:center;
+}
+.kpi-num{
+  font-family:'Orbitron',monospace; font-size:20px; font-weight:700;
+  line-height:1.1; text-shadow:0 0 12px currentColor;
+}
+.kpi-lbl{font-size:8px;color:var(--dim);letter-spacing:.08em;margin-top:4px;line-height:1.4}
+
+/* ── Sentinel+MDC row ── */
+.soc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+/* ── Title block (bottom right) ── */
+.title-block{
+  position:absolute; bottom:0; right:0;
+  border-top:1px solid var(--ink4);
+  border-left:1px solid var(--ink4);
+  display:grid; grid-template-columns:1fr 1fr;
+  width:420px;
+}
+.tb-cell{
+  border-right:1px solid var(--ink4);
+  border-bottom:1px solid var(--ink4);
+  padding:5px 10px;
+}
+.tb-cell:nth-child(2n){border-right:none}
+.tb-label{font-size:8px;color:var(--dim);letter-spacing:.1em}
+.tb-val{font-size:10px;color:var(--ink2);margin-top:1px}
+.tb-wide{grid-column:1/-1}
+.tb-title{
+  font-family:'Orbitron',monospace; font-size:13px; font-weight:700;
+  color:var(--white); letter-spacing:.05em; text-shadow:0 0 10px var(--ink);
+}
+
+/* ── Legend ── */
+.legend{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+  border:1px solid var(--ink4); padding:10px 14px;
+  background:var(--paper2); margin-top:10px;
+}
+.leg-title{font-size:9px;letter-spacing:.12em;color:var(--dim)}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--ink3)}
+.leg-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0}
+.leg-line{width:12px;height:2px;flex-shrink:0}
+
+/* glow colors per domain */
+.glow-blue  .card-glow{background:var(--ink)}
+.glow-purple.card-glow,.glow-purple .card-glow{background:var(--purple)}
+.glow-teal  .card-glow{background:var(--teal)}
+.glow-green .card-glow{background:var(--green)}
+.glow-amber .card-glow{background:var(--amber)}
+.glow-red   .card-glow{background:var(--red)}
+.glow-pink  .card-glow{background:var(--pink)}
+.glow-orange.card-glow{background:var(--orange)}
+
+/* badge */
+.badge{
+  display:inline-block; font-size:9px; padding:2px 8px;
+  background:linear-gradient(90deg,var(--ink),var(--purple));
+  color:var(--paper); font-weight:700; letter-spacing:.06em;
+}
+
+/* sublabel */
+.sublabel{
+  font-size:9px; letter-spacing:.12em; color:var(--dim);
+  border-bottom:1px solid var(--ink4);
+  padding-bottom:5px; margin:10px 0 7px;
+}
+
+/* scan lines overlay */
+body::after{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:repeating-linear-gradient(
+    to bottom, transparent, transparent 2px,
+    rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+  );
+}
+
+@media print{
+  body{background:#fff;color:#003366}
+  body::before,body::after{display:none}
+  .blueprint{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="blueprint">
+<div class="frame">
+  <div class="frame-bl"></div>
+  <div class="frame-br"></div>
+
+  <!-- ── HEADER ── -->
+  <div class="bp-header">
+    <div class="bp-header-main">
+      <div class="bp-title">MICROSOFT E5 SECURITY ARCHITECTURE</div>
+      <div class="bp-subtitle">COMPLETE DEFENDER SUITE · PURVIEW · AZURE SECURITY SERVICES · ZERO TRUST BLUEPRINT</div>
+    </div>
+    <div class="bp-meta">
+      <div class="bp-meta-cell"><div class="bp-meta-label">CLASSIFICATION</div><div class="bp-meta-val">CONFIDENTIAL</div></div>
+      <div class="bp-meta-cell"><div class="bp-meta-label">ARCHITECT</div><div class="bp-meta-val">MSFT SOL. ARCH.</div></div>
+      <div class="bp-meta-cell"><div class="bp-meta-label">VERSION</div><div class="bp-meta-val">2.0 · 2025</div></div>
+      <div class="bp-meta-cell"><div class="bp-meta-label">SCOPE</div><div class="bp-meta-val">MID-MARKET</div></div>
+      <div class="bp-meta-cell"><div class="bp-meta-label">LICENSE</div><div class="bp-meta-val"><span class="badge">M365 E5</span></div></div>
+    </div>
+  </div>
+
+  <!-- ── KPI ROW ── -->
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num" style="color:var(--red)">7</div><div class="kpi-lbl">SECURITY<br>LAYERS</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--ink)">300+</div><div class="kpi-lbl">SENTINEL DATA<br>CONNECTORS</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--purple)">65T</div><div class="kpi-lbl">THREAT SIGNALS<br>PER DAY</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--amber)">88%</div><div class="kpi-lbl">MTTR<br>REDUCTION</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--green)">407%</div><div class="kpi-lbl">3-YEAR ROI<br>(FORRESTER)</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--teal)">31K+</div><div class="kpi-lbl">CLOUD APPS<br>MONITORED</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--pink)">100+</div><div class="kpi-lbl">COMPLIANCE<br>FRAMEWORKS</div></div>
+  </div>
+
+  <!-- ── ZERO TRUST ── -->
+  <div class="zt-banner">
+    <div class="zt-title">ZERO TRUST ARCHITECTURE</div>
+    <span class="zt-pill">▸ VERIFY EXPLICITLY</span>
+    <span class="zt-pill">▸ USE LEAST PRIVILEGE</span>
+    <span class="zt-pill">▸ ASSUME BREACH</span>
+    <span style="font-size:9px;color:var(--dim);margin-left:6px">Every layer enforces all three pillars simultaneously across identity, endpoint, data, apps, infrastructure, and network</span>
+  </div>
+
+  <!-- ══════════ LAYER 0: THREATS ══════════ -->
+  <div class="layer-label"><span class="ln">◈ EXTERNAL THREAT LANDSCAPE</span></div>
+  <div class="threat-bar">
+    <span class="threat-bar-title">ADVERSARIES &amp; ATTACK VECTORS</span>
+    <span class="ttag">Ransomware / RaaS</span>
+    <span class="ttag">Nation-State APTs</span>
+    <span class="ttag">BEC / Phishing</span>
+    <span class="ttag">Zero-day Exploits</span>
+    <span class="ttag">Credential Stuffing</span>
+    <span class="ttag">Supply Chain Attacks</span>
+    <span class="ttag">Insider Threats</span>
+    <span class="ttag">DDoS / Volumetric</span>
+    <span class="ttag">OAuth Token Abuse</span>
+    <span class="ttag">Fileless / LOLBins</span>
+    <span class="ttag">Lateral Movement</span>
+    <span class="ttag">Data Exfiltration</span>
+    <span class="ttag">Kerberoasting / PTH</span>
+    <span class="ttag">MFA Fatigue</span>
+  </div>
+
+  <div class="connector-row"><div class="label">TRAFFIC ENTERS</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 1: NETWORK PERIMETER ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 01 — AZURE NETWORK PERIMETER &amp; EDGE SECURITY</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">NET-SEC · AZURE NETWORK SERVICES</div>
+    <div class="g4">
+      <div class="card glow-blue">
+        <div class="card-glow" style="background:var(--ink)"></div>
+        <div class="card-id">NET-01</div>
+        <div class="card-title">Azure DDoS Protection Standard</div>
+        <div class="card-sub">L3/L4 · ALWAYS-ON · ADAPTIVE</div>
+        <ul class="card-list">
+          <li>Always-on adaptive traffic monitoring per resource</li>
+          <li>Volumetric + protocol + resource layer attacks</li>
+          <li>Attack telemetry, metrics &amp; real-time alerting</li>
+          <li>DDoS Rapid Response Team (Microsoft DRT)</li>
+          <li>Cost protection credit guarantee</li>
+          <li>Integration → Azure Monitor + Sentinel</li>
+          <li>Diagnostic logs for attack analytics</li>
+        </ul>
+      </div>
+      <div class="card glow-blue">
+        <div class="card-glow" style="background:var(--ink)"></div>
+        <div class="card-id">NET-02</div>
+        <div class="card-title">Azure Firewall Premium</div>
+        <div class="card-sub">IDPS · TLS INSPECT · THREAT INTEL</div>
+        <ul class="card-list">
+          <li>IDPS — 65,000+ threat signatures (Signature DB)</li>
+          <li>TLS inspection — decrypt &amp; inspect HTTPS traffic</li>
+          <li>URL filtering + web category-based rules</li>
+          <li>FQDN tags for Azure service outbound rules</li>
+          <li>Firewall Policy hierarchy — hub + spoke topology</li>
+          <li>Azure Firewall Manager — centralized policy mgmt</li>
+          <li>Microsoft Threat Intelligence feed integration</li>
+        </ul>
+      </div>
+      <div class="card glow-blue">
+        <div class="card-glow" style="background:var(--ink)"></div>
+        <div class="card-id">NET-03</div>
+        <div class="card-title">Azure Front Door + WAF</div>
+        <div class="card-sub">GLOBAL EDGE · OWASP · BOT PROTECT</div>
+        <ul class="card-list">
+          <li>Global anycast PoPs — DDoS mitigation at edge</li>
+          <li>OWASP 3.2 managed + custom rule sets</li>
+          <li>Bot protection + rate limiting rules</li>
+          <li>Geo-filtering + IP allowlist/blocklist</li>
+          <li>Private Link origins — no public IP on backends</li>
+          <li>TLS 1.3 offload + end-to-end encryption</li>
+          <li>CDN with origin shield for performance + security</li>
+        </ul>
+      </div>
+      <div class="card glow-blue">
+        <div class="card-glow" style="background:var(--ink)"></div>
+        <div class="card-id">NET-04</div>
+        <div class="card-title">Private Link + Bastion + NSG</div>
+        <div class="card-sub">ZERO TRUST NETWORKING · NO PUBLIC IPs</div>
+        <ul class="card-list">
+          <li>Private Endpoints — PaaS services off public internet</li>
+          <li>Azure Bastion — browser-based RDP/SSH, zero public IPs</li>
+          <li>NSG + ASG — micro-segmentation between subnets</li>
+          <li>VNet peering + UDR force-tunneling through Firewall</li>
+          <li>Service Endpoints — Storage, SQL, Key Vault</li>
+          <li>Network Watcher — flow logs, packet capture, VPN diag</li>
+          <li>Just-in-time (JIT) VM access via Defender for Cloud</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">AUTHENTICATED TRAFFIC</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 2: IDENTITY ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 02 — ZERO TRUST IDENTITY — MICROSOFT ENTRA ID (AZURE AD P2 + EMS E5)</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">IDN-SEC · ENTRA ID · MFA · PIM · CIEM</div>
+    <div class="g5">
+      <div class="card">
+        <div class="card-glow" style="background:var(--purple)"></div>
+        <div class="card-id">IDN-01</div>
+        <div class="card-title">MFA + Passwordless Auth</div>
+        <div class="card-sub">FIDO2 · BIOMETRIC · PHISH-RESISTANT</div>
+        <ul class="card-list">
+          <li>Authenticator app — number matching + additional context</li>
+          <li>FIDO2 security keys — fully phishing-resistant</li>
+          <li>Windows Hello for Business (biometric / PIN)</li>
+          <li>Temporary Access Pass (TAP) for onboarding</li>
+          <li>Self-service password reset (SSPR) with writeback</li>
+          <li>Password protection — global + custom banned list</li>
+          <li>Passkey (FIDO2) support in Entra ID</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--purple)"></div>
+        <div class="card-id">IDN-02</div>
+        <div class="card-title">Conditional Access</div>
+        <div class="card-sub">POLICY ENGINE · RISK-BASED · CAE</div>
+        <ul class="card-list">
+          <li>MFA for ALL users — no standing exceptions</li>
+          <li>Device compliance enforcement via Intune MDM</li>
+          <li>Sign-in risk policies (low / medium / high thresholds)</li>
+          <li>Continuous Access Evaluation — real-time token revocation</li>
+          <li>Named locations + trusted IP range enforcement</li>
+          <li>Auth strength — require phishing-resistant MFA for Global Admins</li>
+          <li>Block legacy authentication protocols (no SMTP AUTH)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--purple)"></div>
+        <div class="card-id">IDN-03</div>
+        <div class="card-title">Privileged Identity Mgmt</div>
+        <div class="card-sub">JIT · TIME-BOUND · ZERO STANDING</div>
+        <ul class="card-list">
+          <li>JIT elevation — zero standing privileged access</li>
+          <li>Time-bound role assignments with auto-expiry</li>
+          <li>Approval workflows + business justification required</li>
+          <li>Privileged Access Workstations (PAW) for admins</li>
+          <li>Recurring access reviews (quarterly minimum)</li>
+          <li>Emergency access (break-glass) + automated alerting</li>
+          <li>PIM for Groups — JIT membership in security groups</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">IDN-04</div>
+        <div class="card-title">Entra ID Protection</div>
+        <div class="card-sub">RISK AI · ITDR · TOKEN THEFT DETECT</div>
+        <ul class="card-list">
+          <li>AI-based sign-in risk — impossible travel, anon IP, TOR</li>
+          <li>User risk — leaked credential detection (Microsoft DB)</li>
+          <li>Token theft + MFA fatigue + adversary-in-the-middle</li>
+          <li>Anomalous token risk (CAE immediate revocation)</li>
+          <li>Risk-based CA — auto block or force MFA + password reset</li>
+          <li>Feeds real-time risk scores to Defender for Identity (MDI)</li>
+          <li>Named accounts watchlist — board members, C-suite</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">IDN-05</div>
+        <div class="card-title">Workload Identities + CIEM</div>
+        <div class="card-sub">MANAGED ID · FEDERATED · PERMISSIONS</div>
+        <ul class="card-list">
+          <li>Managed identities — zero secrets, auto-rotated tokens</li>
+          <li>App registration lifecycle governance + quarterly review</li>
+          <li>Federated credentials (OIDC for GitHub Actions / K8s)</li>
+          <li>Entra Permissions Mgmt — Permissions Creep Index (PCI)</li>
+          <li>Right-size over-privileged roles across Azure, AWS, GCP</li>
+          <li>On-demand permissions request + approval workflow</li>
+          <li>Anomalous permission usage detection + alert</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">AUTHORIZED SESSION</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 3: WORKLOAD PROTECTION ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 03 — WORKLOAD PROTECTION — ENDPOINT · EMAIL · CLOUD APPS · ACTIVE DIRECTORY</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">WRK-SEC · MDE · MDO · MDA · MDI</div>
+
+    <div class="g3">
+      <div class="card">
+        <div class="card-glow" style="background:var(--ink)"></div>
+        <div class="card-id">WRK-01</div>
+        <div class="card-title">Defender for Endpoint P2 (MDE)</div>
+        <div class="card-sub">EDR/XDR · INTUNE MDM · AUTOPILOT</div>
+        <ul class="card-list">
+          <li>Behavioral threat protection — AI-based, real-time heuristics</li>
+          <li>EDR — full attack timeline, investigation graph, MITRE mapping</li>
+          <li>ASR rules — all 16 rules enforced in production mode</li>
+          <li>Threat &amp; Vulnerability Management (TVM) — CVE prioritization</li>
+          <li>Automated investigation + auto-remediation playbooks</li>
+          <li>Endpoint DLP (Purview) — USB block, print, cloud upload</li>
+          <li>Intune MDM — device compliance policies + MAM for BYOD</li>
+          <li>Autopilot zero-touch provisioning + Entra Hybrid Join</li>
+          <li>Tamper protection — prevent MDE being disabled by attacker</li>
+          <li>Microsoft Security Score (baseline + improvement tracking)</li>
+          <li>App control — WDAC policies for application allowlisting</li>
+        </ul>
+        <div class="card-tags">
+          <span class="ctag">Win 10/11</span><span class="ctag">macOS</span><span class="ctag">iOS</span><span class="ctag">Android</span><span class="ctag">Linux</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--teal)"></div>
+        <div class="card-id">WRK-02</div>
+        <div class="card-title">Defender for Office 365 P2 (MDO)</div>
+        <div class="card-sub">EMAIL · TEAMS · SHAREPOINT · ONEDRIVE</div>
+        <ul class="card-list">
+          <li>Safe Links — time-of-click URL detonation (rewrite + rescan)</li>
+          <li>Safe Attachments — full sandbox detonation for all file types</li>
+          <li>Anti-phishing — AI impersonation + lookalike domain + typosquat</li>
+          <li>Anti-spoofing — DMARC / DKIM / SPF enforcement + DMARC reporting</li>
+          <li>Threat Explorer + Email entity page — full message forensics</li>
+          <li>Automated Investigation &amp; Response (AIR) — auto-quarantine</li>
+          <li>Zero-hour Auto Purge (ZAP) — retroactive malicious mail removal</li>
+          <li>Attack Simulation Training — auto-enroll users who click</li>
+          <li>Priority account protection — C-suite enhanced monitoring</li>
+          <li>Preset security policies — Standard + Strict (recommended)</li>
+          <li>Quarantine portal — end-user self-service release requests</li>
+        </ul>
+        <div class="card-tags">
+          <span class="ctag">Exchange</span><span class="ctag">SharePoint</span><span class="ctag">Teams</span><span class="ctag">OneDrive</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--green)"></div>
+        <div class="card-id">WRK-03</div>
+        <div class="card-title">Defender for Cloud Apps (MDA)</div>
+        <div class="card-sub">CASB · UEBA · DLP · 31,000+ APPS</div>
+        <ul class="card-list">
+          <li>Shadow IT discovery — all 31,000+ apps risk-scored (1–10)</li>
+          <li>Conditional Access App Control (CAAC) — session-level enforcement</li>
+          <li>Block copy/paste, download, print in real-time browser sessions</li>
+          <li>DLP — block sensitive data exfiltration to personal cloud storage</li>
+          <li>OAuth app governance — detect + block over-privileged token grants</li>
+          <li>UEBA — impossible travel, mass download, after-hours access</li>
+          <li>Malware detection in SharePoint, Box, Dropbox, Google Drive</li>
+          <li>SaaS app connectors — full API visibility + governance actions</li>
+          <li>App discovery via MDE integration (no proxy required)</li>
+          <li>Adaptive Access — block unmanaged devices from sensitive SaaS</li>
+          <li>App-to-app (OAuth) attack chain detection</li>
+        </ul>
+        <div class="card-tags">
+          <span class="ctag">Salesforce</span><span class="ctag">Box</span><span class="ctag">GitHub</span><span class="ctag">Slack</span><span class="ctag">+31K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MDI full width -->
+    <div class="card-full">
+      <div class="card-glow" style="background:var(--purple)"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+        <div class="card-title" style="margin:0">WRK-04 &nbsp;·&nbsp; Defender for Identity (MDI) — On-Premises Active Directory + Azure AD Protection</div>
+        <span class="ctag" style="color:var(--purple);border-color:rgba(187,136,255,0.4)">SENSOR ON EVERY DOMAIN CONTROLLER REQUIRED</span>
+        <span class="ctag" style="color:var(--purple);border-color:rgba(187,136,255,0.4)">READS NETWORK TRAFFIC + WINDOWS EVENTS + ETW</span>
+      </div>
+      <ul class="two-col">
+        <li>Lightweight sensor on every DC — agentless network traffic capture + Windows event log</li>
+        <li>Pass-the-Hash (PTH) / Pass-the-Ticket (PTT) / Overpass-the-Hash detection</li>
+        <li>Golden Ticket, Silver Ticket, Diamond Ticket, Sapphire Ticket attack detection</li>
+        <li>Kerberoasting, AS-REP Roasting, DCSync, DCShadow attack detection</li>
+        <li>Lateral movement path visualization — interactive graph of exploitable paths</li>
+        <li>Honeytoken accounts — any access triggers immediate critical severity alert</li>
+        <li>LDAP / SMB / DNS reconnaissance and scanning activity detection</li>
+        <li>ITDR — real-time risk score feeds into Entra ID Protection for CA enforcement</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">SIGNALS → XDR ENGINE</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 4: XDR + SENTINEL ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 04 — MICROSOFT DEFENDER XDR + SENTINEL — UNIFIED SOC &amp; DETECTION PLATFORM</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">SOC · DEFENDER XDR · SENTINEL SIEM/SOAR · SECURITY COPILOT</div>
+
+    <!-- Copilot AI strip -->
+    <div class="copilot-strip">
+      <div class="copilot-title">✦ MICROSOFT SECURITY COPILOT</div>
+      <div class="copilot-desc">GPT-4 + 65 trillion daily threat signals from MSTIC · Embedded across all Defender XDR + Sentinel experiences · Natural language security operations</div>
+      <div class="ai-tags">
+        <span class="ai-tag">Incident summarization</span>
+        <span class="ai-tag">KQL query generation</span>
+        <span class="ai-tag">Malware &amp; script analysis</span>
+        <span class="ai-tag">Threat intel enrichment</span>
+        <span class="ai-tag">Guided remediation</span>
+        <span class="ai-tag">Security posture improvement</span>
+        <span class="ai-tag">Natural language hunting</span>
+      </div>
+    </div>
+
+    <div class="soc-row">
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">SOC-01</div>
+        <div class="card-title">Defender for Cloud (MDC) — CSPM + CWPP</div>
+        <div class="card-sub">AZURE · AWS · GCP · ON-PREMISES · HYBRID</div>
+        <ul class="card-list">
+          <li>CSPM — Secure Score + prioritized recommendations + drift alerts</li>
+          <li>Regulatory compliance dashboard — CIS, NIST 800-53, PCI DSS, ISO 27001, HIPAA, SOC 2</li>
+          <li>CWPP runtime protection — VMs, AKS, App Service, SQL, Key Vault, Storage, Cosmos DB</li>
+          <li>Agentless vulnerability + secrets scanning (no agent deployment required)</li>
+          <li>Attack path analysis — graph-based crown jewel exposure visualization</li>
+          <li>IaC scanning — Bicep, ARM, Terraform, CloudFormation, Dockerfile, Helm</li>
+          <li>Container image scanning (ACR) + Kubernetes runtime threat detection (eBPF)</li>
+          <li>JIT VM access — block ports, allow on-demand via approved request</li>
+          <li>Defender for DNS, Storage, Cosmos DB, Resource Manager, Open-Source DBs</li>
+          <li>Cloud Security Explorer — graph-based querying across entire multi-cloud estate</li>
+        </ul>
+        <div class="card-tags">
+          <span class="ctag">Azure</span><span class="ctag">AWS</span><span class="ctag">GCP</span><span class="ctag">On-prem Servers</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--red)"></div>
+        <div class="card-id">SOC-02</div>
+        <div class="card-title">Microsoft Sentinel — SIEM + SOAR</div>
+        <div class="card-sub">CLOUD-NATIVE · KQL · LOGIC APPS · PAY-PER-GB</div>
+        <ul class="card-list">
+          <li>300+ data connectors — M365, Azure, AWS, Okta, Cisco, Palo Alto, Zscaler, CrowdStrike…</li>
+          <li>KQL analytics rules + custom scheduled + NRT (near-real-time) detection rules</li>
+          <li>SOAR playbooks (Logic Apps) — isolate device, block user, reset password, open ticket, notify</li>
+          <li>UEBA — behavioral baselines per user/entity, ML deviation scoring + risk indicators</li>
+          <li>Fusion — multi-stage attack correlation across all signal domains (email → identity → endpoint)</li>
+          <li>MITRE ATT&amp;CK coverage dashboard + technique gap analysis heatmap</li>
+          <li>Threat hunting workbooks + Jupyter notebooks + watchlists + indicators</li>
+          <li>Full incident queue — investigation graph + entity pages + attack story timeline</li>
+          <li>Automation rules — triage, assign, suppress, enrich, run playbooks automatically</li>
+          <li>Basic Logs tier ($0.50/GB) for long-term compliance archiving (7–10 years)</li>
+          <li>Bi-directional sync with Defender XDR incident queue (unified SOC portal)</li>
+        </ul>
+        <div class="card-tags">
+          <span class="ctag">Cisco</span><span class="ctag">Palo Alto</span><span class="ctag">Okta</span><span class="ctag">Zscaler</span><span class="ctag">AWS</span><span class="ctag">GCP</span><span class="ctag">CEF/Syslog</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">DATA PLANE ENFORCEMENT</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 5: PURVIEW ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 05 — MICROSOFT PURVIEW — DATA GOVERNANCE · COMPLIANCE · INFORMATION PROTECTION</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">DATA-SEC · PURVIEW · MIP · DLP · IRM · EDISCOVERY</div>
+    <div class="g5">
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">PRV-01</div>
+        <div class="card-title">Information Protection (MIP)</div>
+        <div class="card-sub">SENSITIVITY LABELS · AIP · DKE</div>
+        <ul class="card-list">
+          <li>Sensitivity labels — auto + manual + mandatory labeling</li>
+          <li>AIP/MIP encryption — persistent rights follow the file everywhere</li>
+          <li>Double Key Encryption (DKE) for highest-sensitivity data</li>
+          <li>On-premises content scanner — file shares + SharePoint on-prem</li>
+          <li>Label analytics — adoption tracking + reporting dashboard</li>
+          <li>Co-authoring support with protected Word/Excel/PPT documents</li>
+          <li>Teams, SharePoint, OneDrive auto-labeling policies</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">PRV-02</div>
+        <div class="card-title">Data Loss Prevention</div>
+        <div class="card-sub">300+ SIT · ENDPOINT DLP · ADAPTIVE</div>
+        <ul class="card-list">
+          <li>DLP policies — Exchange, Teams, SharePoint, OneDrive, Power BI</li>
+          <li>Endpoint DLP — USB block, print block, cloud upload restriction</li>
+          <li>Adaptive Protection — auto-tighten DLP based on IRM risk score</li>
+          <li>300+ sensitive info types (SIT) + trainable ML classifiers</li>
+          <li>Teams DLP — messages + attachments in channels &amp; private chats</li>
+          <li>Policy simulation mode — test before enforcing on users</li>
+          <li>Third-party DLP connector (Chrome extension + SDK)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">PRV-03</div>
+        <div class="card-title">Insider Risk + Comm. Compliance</div>
+        <div class="card-sub">IRM · ADAPTIVE DLP · PRIVACY-BY-DESIGN</div>
+        <ul class="card-list">
+          <li>ML-based malicious / negligent insider detection models</li>
+          <li>Data theft by departing employee — HR system connector (Workday, etc.)</li>
+          <li>Security policy violations — MDE alert-triggered IRM policies</li>
+          <li>Adaptive Protection — feeds real-time risk to DLP engine</li>
+          <li>Communication Compliance — regulatory obligations + code of conduct</li>
+          <li>Privacy-by-design — pseudonymization until case escalation</li>
+          <li>Sequence indicators — multi-event risk scoring per user</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">PRV-04</div>
+        <div class="card-title">eDiscovery + Advanced Audit</div>
+        <div class="card-sub">LEGAL HOLD · 10-YEAR LOGS · FORENSICS</div>
+        <ul class="card-list">
+          <li>Advanced eDiscovery — legal hold, review sets, predictive coding</li>
+          <li>Content Search across all M365 services simultaneously</li>
+          <li>Advanced Audit — 10-year audit log retention (configurable)</li>
+          <li>High-value events — mailbox access, Teams msg, admin actions</li>
+          <li>Litigation hold + in-place preservation — mailboxes + SharePoint</li>
+          <li>Audit export for SIEM (Sentinel M365 Audit connector)</li>
+          <li>Audit log integrity — tamper-evident chain of custody</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--pink)"></div>
+        <div class="card-id">PRV-05</div>
+        <div class="card-title">Compliance Manager</div>
+        <div class="card-sub">RISK SCORE · 300+ FRAMEWORKS · AUTO-EVIDENCE</div>
+        <ul class="card-list">
+          <li>Compliance Score — risk-based posture measurement per framework</li>
+          <li>300+ templates — GDPR, HIPAA, PCI DSS, ISO 27001, SOC 2, FedRAMP, NIST…</li>
+          <li>Improvement actions + team assignments + due date tracking</li>
+          <li>Automated control evidence collection from M365 + Azure</li>
+          <li>Multi-cloud compliance — extends to Azure, AWS, GCP assessments</li>
+          <li>Continuous assessment — real-time posture drift detection</li>
+          <li>Executive compliance reports — audit-ready PDF exports</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">PLATFORM SECURITY FOUNDATION</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 6: AZURE INFRA ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 06 — AZURE CORE SECURITY INFRASTRUCTURE</span></div>
+  <div class="section-wrap">
+    <div class="section-tag">INFRA-SEC · KEY VAULT · POLICY · MONITOR · CONTAINERS · STORAGE</div>
+    <div class="g6">
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-01</div>
+        <div class="card-title">Key Vault + Managed HSM</div>
+        <div class="card-sub">SECRETS · FIPS 140-2 L3 · AUTO-ROTATE</div>
+        <ul class="card-list">
+          <li>Secrets, certificates, keys — dedicated vault per environment</li>
+          <li>Managed HSM — FIPS 140-2 Level 3 certified hardware</li>
+          <li>Automatic key rotation policies — zero manual rotation</li>
+          <li>Soft delete + purge protection (30-day accidental deletion guard)</li>
+          <li>RBAC-only (no legacy access policies)</li>
+          <li>Private Endpoint — Key Vault off public internet</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-02</div>
+        <div class="card-title">Azure Monitor + Log Analytics</div>
+        <div class="card-sub">CENTRAL LOGS · ALERTS · RETENTION</div>
+        <ul class="card-list">
+          <li>Centralized Log Analytics workspace (linked to Sentinel)</li>
+          <li>Diagnostic settings — enabled on ALL Azure resources</li>
+          <li>Alert rules + action groups (email, SMS, ITSM, webhook)</li>
+          <li>Archive tier — 7-year log retention for compliance</li>
+          <li>Azure Monitor Workbooks — custom security dashboards</li>
+          <li>Resource + Service health monitoring + incident correlation</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-03</div>
+        <div class="card-title">Azure Policy + RBAC + Blueprints</div>
+        <div class="card-sub">MG HIERARCHY · DENY · LEAST PRIVILEGE</div>
+        <ul class="card-list">
+          <li>Management Groups hierarchy — policy inheritance top-down</li>
+          <li>CIS + NIST 800-53 + PCI built-in policy initiatives</li>
+          <li>Deny + Audit + DeployIfNotExists effects</li>
+          <li>RBAC — least privilege, no Owner at subscription scope</li>
+          <li>Landing Zone deployment (Enterprise Scale / ALZ)</li>
+          <li>Policy compliance dashboard + automated remediation tasks</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-04</div>
+        <div class="card-title">Defender for Storage + SQL + PaaS</div>
+        <div class="card-sub">MALWARE SCAN · SQL INJECTION · ANOMALY</div>
+        <ul class="card-list">
+          <li>Malware scanning in Azure Blob Storage (upload trigger)</li>
+          <li>Sensitive data threat detection in storage accounts</li>
+          <li>SQL vulnerability assessment — Express + Advanced scan</li>
+          <li>SQL threat detection — injection, brute force, unusual client</li>
+          <li>Cosmos DB anomaly + Exfiltration protection</li>
+          <li>App Service — credential access + C2 callback detection</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-05</div>
+        <div class="card-title">Defender for Containers</div>
+        <div class="card-sub">AKS RUNTIME · ACR SCAN · KSPM</div>
+        <ul class="card-list">
+          <li>AKS runtime threat detection (eBPF-based Defender sensor)</li>
+          <li>Container image scanning in Azure Container Registry (ACR)</li>
+          <li>Kubernetes security posture — KSPM + misconfiguration detection</li>
+          <li>IaC scanning — Dockerfile, Helm charts, Kubernetes YAML</li>
+          <li>Workload Identity (pod-level managed identity)</li>
+          <li>Secrets detection in running containers + images at build time</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-glow" style="background:var(--amber)"></div>
+        <div class="card-id">INF-06</div>
+        <div class="card-title">Entra Permissions Mgmt (CIEM)</div>
+        <div class="card-sub">PCI · MULTI-CLOUD · RIGHT-SIZE ROLES</div>
+        <ul class="card-list">
+          <li>Permissions Creep Index (PCI) — score per identity across clouds</li>
+          <li>Right-size over-privileged identities with one-click remediation</li>
+          <li>Azure + AWS + GCP — unified multi-cloud permissions view</li>
+          <li>Activity-based permission pruning (remove unused permissions)</li>
+          <li>On-demand permissions request + manager approval workflow</li>
+          <li>Anomalous permission usage detection + Sentinel alert</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row"><div class="label">EXTERNAL SIGNALS INGEST → SENTINEL</div><div class="arrowhead"></div></div>
+
+  <!-- ══════════ LAYER 7: THIRD-PARTY ══════════ -->
+  <div class="layer-label"><span class="ln">◈ LAYER 07 — THIRD-PARTY &amp; HYBRID INTEGRATIONS — ALL FEED INTO SENTINEL + DEFENDER XDR</span></div>
+  <div class="g5">
+    <div class="card">
+      <div class="card-glow" style="background:var(--green)"></div>
+      <div class="card-id">INT-01</div>
+      <div class="card-title">AWS Security Sources</div>
+      <div class="card-sub">CLOUDTRAIL · GUARDDUTY · SECURITY HUB</div>
+      <ul class="card-list">
+        <li>CloudTrail → Sentinel (native data connector)</li>
+        <li>GuardDuty findings → Sentinel incident creation</li>
+        <li>Security Hub findings aggregation + normalization</li>
+        <li>S3 access logs + VPC flow logs ingestion</li>
+        <li>Inspector vulnerability findings → MDC</li>
+        <li>IAM Access Analyzer findings + policy validation</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background:var(--green)"></div>
+      <div class="card-id">INT-02</div>
+      <div class="card-title">Google Cloud + Workspace</div>
+      <div class="card-sub">PUBSUB · SCC · WORKSPACE AUDIT</div>
+      <ul class="card-list">
+        <li>Cloud Audit Logs via PubSub → Sentinel connector</li>
+        <li>Security Command Center findings → Sentinel</li>
+        <li>Google Workspace Admin + Gmail audit logs</li>
+        <li>GCP IAM activity + data access audit logs</li>
+        <li>GKE security event forwarding to Sentinel</li>
+        <li>GCP VPC flow logs + firewall rule logs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background:var(--green)"></div>
+      <div class="card-id">INT-03</div>
+      <div class="card-title">Network &amp; Identity Vendors</div>
+      <div class="card-sub">OKTA · ZSCALER · PALO ALTO · CISCO</div>
+      <ul class="card-list">
+        <li>Okta SSO/MFA sign-in + audit logs → Sentinel</li>
+        <li>Zscaler ZIA/ZPA cloud proxy + DLP logs</li>
+        <li>Cisco ASA / ISE / Meraki / Umbrella CEF logs</li>
+        <li>Palo Alto PAN-OS IDPS + Cortex XDR alerts</li>
+        <li>Fortinet FortiGate CEF + SYSLOG connector</li>
+        <li>F5 / Imperva / Akamai WAF security events</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background:var(--green)"></div>
+      <div class="card-id">INT-04</div>
+      <div class="card-title">ITSM + Business Applications</div>
+      <div class="card-sub">SERVICENOW · JIRA · SALESFORCE · SAP</div>
+      <ul class="card-list">
+        <li>ServiceNow — auto incident ticket creation via playbook</li>
+        <li>Jira / Atlassian — security issue creation + sync</li>
+        <li>Salesforce event monitoring logs → Sentinel</li>
+        <li>SAP audit log connector → Sentinel</li>
+        <li>PagerDuty / OpsGenie escalation integration</li>
+        <li>Teams / Slack — adaptive SOC alert notifications</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-glow" style="background:var(--green)"></div>
+      <div class="card-id">INT-05</div>
+      <div class="card-title">On-Premises + Legacy Sources</div>
+      <div class="card-sub">AMA · WEF · CEF · DCR · SYSLOG</div>
+      <ul class="card-list">
+        <li>Active Directory + ADFS — Azure Monitor Agent (AMA)</li>
+        <li>Windows Event Forwarding (WEF) subscription</li>
+        <li>Syslog / CEF — Linux servers + network appliances</li>
+        <li>Custom data via REST API + Data Collection Rules (DCR)</li>
+        <li>VMware vCenter + ESXi security event forwarding</li>
+        <li>Legacy SIEM migration — Splunk, QRadar → Sentinel</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════ LEGEND + TITLE BLOCK ══════════ -->
+  <div class="legend">
+    <span class="leg-title">SYM. LEGEND</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--ink)"></span>Network / Perimeter</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--purple)"></span>Identity &amp; Access</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--ink)"></span>Endpoint (MDE)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--teal)"></span>Email + Collaboration</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--green)"></span>Cloud Apps (CASB)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--amber)"></span>Cloud Security (MDC)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--red)"></span>SIEM / Detection</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--pink)"></span>Compliance / Purview</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--orange)"></span>Infrastructure</span>
+    <span class="leg-item" style="margin-left:12px">
+      <span class="leg-line" style="background:var(--ink)"></span>Primary data flow
+    </span>
+    <span class="leg-item">
+      <span class="leg-line" style="background:var(--dim);border-top:1px dashed var(--dim);height:1px"></span>Signal feed
+    </span>
+    <span style="margin-left:auto;font-size:9px;color:var(--dim)">
+      PORTAL: security.microsoft.com &nbsp;·&nbsp; compliance.microsoft.com &nbsp;·&nbsp; portal.azure.com &nbsp;·&nbsp; entra.microsoft.com
+    </span>
+  </div>
+
+  <!-- TITLE BLOCK (blueprint style) -->
+  <div style="display:flex;justify-content:flex-end;margin-top:8px">
+    <div style="border:1px solid var(--ink4);width:520px">
+      <div style="border-bottom:1px solid var(--ink4);padding:6px 12px;background:var(--paper3)">
+        <div style="font-size:8px;color:var(--dim);letter-spacing:.12em">DOCUMENT TITLE</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--white);letter-spacing:.04em">MICROSOFT E5 SECURITY ARCHITECTURE BLUEPRINT</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr)">
+        <div style="border-right:1px solid var(--ink4);padding:5px 10px">
+          <div style="font-size:8px;color:var(--dim);letter-spacing:.1em">DRAWN BY</div>
+          <div style="font-size:10px;color:var(--ink2);margin-top:2px">MSFT SOL. ARCHITECT</div>
+        </div>
+        <div style="border-right:1px solid var(--ink4);padding:5px 10px">
+          <div style="font-size:8px;color:var(--dim);letter-spacing:.1em">DATE</div>
+          <div style="font-size:10px;color:var(--ink2);margin-top:2px">2025-Q2</div>
+        </div>
+        <div style="border-right:1px solid var(--ink4);padding:5px 10px">
+          <div style="font-size:8px;color:var(--dim);letter-spacing:.1em">REVISION</div>
+          <div style="font-size:10px;color:var(--ink2);margin-top:2px">v2.0 · FINAL</div>
+        </div>
+        <div style="padding:5px 10px">
+          <div style="font-size:8px;color:var(--dim);letter-spacing:.1em">SHEET</div>
+          <div style="font-size:10px;color:var(--ink2);margin-top:2px">01 OF 01</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--ink4);padding:5px 12px">
+        <span style="font-size:8px;color:var(--dim)">CLASSIFICATION: </span>
+        <span style="font-size:8px;color:var(--red);letter-spacing:.08em">CONFIDENTIAL · FOR DISCUSSION PURPOSES ONLY · © 2025 MICROSOFT CORPORATION</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /frame -->
+</div><!-- /blueprint -->
+</body>
+</html>

@@ -1,0 +1,500 @@
+
+<h2 class="sr-only">Microsoft CSA assessment question bank — discovery questions for all 5 workshop streams organised by topic area</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;overflow-x:auto;scrollbar-width:none;gap:2px}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:11px 13px 9px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap;font-family:var(--font-sans);transition:color .15s}
+.tab:hover{color:var(--color-text-primary)}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:currentColor}
+.pane{display:none;padding:20px}
+.pane.active{display:block}
+.hdr{padding:18px 20px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.section{margin-bottom:20px}
+.sec-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-secondary)}
+.sec-hdr:hover{background:var(--color-background-tertiary)}
+.sec-title{font-size:13px;font-weight:500;color:var(--color-text-primary);flex:1}
+.sec-meta{font-size:11px;color:var(--color-text-tertiary)}
+.sec-chv{font-size:14px;color:var(--color-text-tertiary);transition:transform .2s;flex-shrink:0}
+.sec-chv.open{transform:rotate(45deg)}
+.sec-body{display:none;padding:12px 0 4px}
+.q-item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--border-radius-md);margin-bottom:4px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;transition:background .12s}
+.q-item:hover{background:var(--color-background-secondary)}
+.q-item.checked{background:var(--color-background-success);border-color:var(--color-border-tertiary)}
+.q-check{width:16px;height:16px;border-radius:3px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;transition:background .12s}
+.q-item.checked .q-check{background:var(--color-text-success);border-color:var(--color-text-success);color:#fff}
+.q-text{font-size:13px;color:var(--color-text-primary);line-height:1.55;flex:1}
+.q-item.checked .q-text{color:var(--color-text-secondary)}
+.q-tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.tag-disc{background:var(--color-background-info);color:var(--color-text-info)}
+.tag-tech{background:var(--color-background-tertiary);color:var(--color-text-secondary)}
+.tag-risk{background:var(--color-background-danger);color:var(--color-text-danger)}
+.tag-biz{background:var(--color-background-warning);color:var(--color-text-warning)}
+.tag-ai{background:var(--color-background-success);color:var(--color-text-success)}
+.progress-bar{height:4px;background:var(--color-border-tertiary);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-fill{height:4px;border-radius:2px;transition:width .3s}
+.stat-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 14px;text-align:center;flex:1;min-width:80px}
+.stat-n{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-l{font-size:11px;color:var(--color-text-secondary)}
+.reset-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 12px;font-size:11px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans)}
+.reset-btn:hover{background:var(--color-background-secondary)}
+.tip{font-size:12px;color:var(--color-text-tertiary);padding:8px 12px;border-left:2px solid var(--color-border-secondary);margin-bottom:16px;line-height:1.5}
+.pillar-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:1px}
+</style>
+
+<div class="hdr">
+  <div style="font-size:11px;font-weight:500;color:var(--color-text-info);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">Microsoft · CSA Assessment</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Discovery Question Bank</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Tick questions as you cover them during each session · 5 streams · 150+ questions</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">Reset all</button>
+  </div>
+  <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="globalFill" style="background:var(--color-text-info);width:0%"></div></div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:4px" id="globalLabel">0 of 0 questions covered</div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab active" data-tab="mw">Modern Work</button>
+  <button class="tab" data-tab="sec">Security</button>
+  <button class="tab" data-tab="az">Azure Infra</button>
+  <button class="tab" data-tab="dai">Data &amp; AI</button>
+  <button class="tab" data-tab="biz">Business Apps</button>
+</div>
+
+<div id="panes"></div>
+
+<script>
+(function(){
+var D={
+mw:{
+  color:"#185FA5",
+  label:"Modern Work",
+  tip:"Start with identity before devices. Copilot readiness questions land better once you've established MFA and data governance gaps.",
+  sections:[
+    {title:"Identity & Access (Entra ID)",tag:"disc",qs:[
+      {t:"What identity provider are you currently using — is it Entra ID (Azure AD), on-premises AD with sync, or a third-party IdP such as Okta or Ping?",tag:"disc"},
+      {t:"What percentage of your users have MFA enabled today, and is it enforced or just offered as an option?",tag:"risk"},
+      {t:"Do you have Conditional Access policies in place — if so, can you describe what they protect?",tag:"tech"},
+      {t:"How many applications have you connected to Entra ID for Single Sign-On? Are there known apps still using local credentials?",tag:"tech"},
+      {t:"Is Self-Service Password Reset (SSPR) deployed? What is the approximate volume of password reset helpdesk tickets per month?",tag:"biz"},
+      {t:"Do any accounts have standing Global Administrator or privileged role access? Is Privileged Identity Management (PIM) in use?",tag:"risk"},
+      {t:"Have you experienced any account compromise or phishing incidents in the last 12 months?",tag:"risk"},
+      {t:"Are guest and external user accounts actively managed and reviewed on a regular basis?",tag:"tech"},
+    ]},
+    {title:"Device management (Intune & Autopilot)",tag:"tech",qs:[
+      {t:"How are devices currently managed — are they domain-joined, Intune-managed, unmanaged, or a mix of all three?",tag:"disc"},
+      {t:"What operating systems and form factors are in use — Windows, macOS, iOS, Android? What are the approximate counts for each?",tag:"disc"},
+      {t:"Are device compliance policies configured in Intune? What happens if a device falls out of compliance?",tag:"tech"},
+      {t:"Is Microsoft Autopilot in use for device provisioning, or is imaging still done manually?",tag:"tech"},
+      {t:"How are software updates and patches managed and enforced across the fleet?",tag:"tech"},
+      {t:"Are there any personal or BYOD devices accessing corporate data? If so, how are they controlled?",tag:"risk"},
+      {t:"What is the average age of your device estate? Are there EOL operating systems still in use?",tag:"risk"},
+    ]},
+    {title:"Microsoft 365 apps & collaboration",tag:"disc",qs:[
+      {t:"What Microsoft 365 licence tier are you on — Business Basic, Business Standard, Business Premium, E3, or E5?",tag:"disc"},
+      {t:"What is your current Teams adoption like — is it used for chat only, or also for meetings, calling, and channels?",tag:"biz"},
+      {t:"How is SharePoint Online being used — is it the primary document collaboration platform, or is OneDrive the default?",tag:"biz"},
+      {t:"Are there any on-premises SharePoint or file server environments still in active use alongside SharePoint Online?",tag:"tech"},
+      {t:"Has Exchange Online fully replaced on-premises Exchange, or is there a hybrid configuration in place?",tag:"tech"},
+      {t:"Are Microsoft Teams Rooms or shared meeting room devices deployed for hybrid meetings?",tag:"disc"},
+      {t:"What collaboration or productivity tools outside of Microsoft 365 are in use — Slack, Zoom, Google Workspace, Dropbox?",tag:"disc"},
+    ]},
+    {title:"Microsoft 365 Copilot readiness",tag:"ai",qs:[
+      {t:"Are you aware of Microsoft 365 Copilot — has leadership expressed any interest in an AI productivity pilot?",tag:"disc"},
+      {t:"Do you have Microsoft 365 E3, E5, or Business Premium licensing in place as a Copilot prerequisite?",tag:"tech"},
+      {t:"Have Sensitivity Labels been configured and deployed across your Microsoft 365 environment?",tag:"tech"},
+      {t:"Are there any SharePoint sites or OneDrive locations with overly broad sharing permissions that could expose sensitive data to Copilot?",tag:"risk"},
+      {t:"Has your organisation defined any AI usage policy or guidance for employees — formally or informally?",tag:"biz"},
+      {t:"What are the top 3 tasks or workflows where your knowledge workers spend the most time that might benefit from AI assistance?",tag:"ai"},
+      {t:"Is there appetite from leadership to run a structured Copilot pilot — and who would be the right Wave 1 user group?",tag:"biz"},
+    ]},
+    {title:"Information governance (Purview)",tag:"risk",qs:[
+      {t:"Are Sensitivity Labels configured in Microsoft Purview — and if so, how many labels, and are they applied manually or automatically?",tag:"tech"},
+      {t:"Are Data Loss Prevention policies in place — what data types do they protect, and are they in monitor-only or enforcement mode?",tag:"tech"},
+      {t:"Are there any regulatory compliance requirements you are subject to — GDPR, ISO 27001, SOC 2, HIPAA, PCI DSS?",tag:"risk"},
+      {t:"Is Microsoft Purview Compliance Manager in use — has a compliance assessment been run recently?",tag:"tech"},
+      {t:"Are retention policies configured for email and Teams messages — is there a defined retention schedule?",tag:"tech"},
+      {t:"Has an eDiscovery or legal hold ever been required — and was the process straightforward or challenging?",tag:"biz"},
+    ]},
+  ]
+},
+sec:{
+  color:"#A32D2D",
+  label:"Security",
+  tip:"Open with the Secure Score — it gives you a shared baseline and makes findings concrete. Save Sentinel and licensing conversations for the second half.",
+  sections:[
+    {title:"Security posture & Secure Score",tag:"risk",qs:[
+      {t:"Have you logged into the Microsoft Defender portal recently — do you know your current Secure Score and what your top recommendations are?",tag:"disc"},
+      {t:"What is your biggest security concern right now — ransomware, phishing, insider threat, compliance, or something else?",tag:"disc"},
+      {t:"Have you experienced any security incidents, breaches, or near-misses in the last 12–24 months?",tag:"risk"},
+      {t:"Do you have a formal Security Policy and Incident Response Plan documented and tested?",tag:"risk"},
+      {t:"Is there a dedicated security function — a CISO, Security Manager, or security-focused IT admin?",tag:"disc"},
+      {t:"Are you subject to any external security audits, certifications, or penetration tests on a regular basis?",tag:"risk"},
+    ]},
+    {title:"Zero Trust — Identity pillar",tag:"tech",qs:[
+      {t:"Is MFA enforced for all users including administrators, or are there exclusions?",tag:"risk"},
+      {t:"Are Conditional Access policies configured — do they include device compliance, location, and application sensitivity conditions?",tag:"tech"},
+      {t:"Is Entra ID Identity Protection enabled — are risky sign-ins and users being detected and acted on?",tag:"tech"},
+      {t:"Is Privileged Identity Management (PIM) deployed for admin roles — or do admins have standing access?",tag:"risk"},
+      {t:"Are service accounts and application identities managed — are passwords rotated and are permissions scoped correctly?",tag:"tech"},
+    ]},
+    {title:"Zero Trust — Devices & endpoints",tag:"tech",qs:[
+      {t:"Is Microsoft Defender for Endpoint deployed across all workstations and servers — what is the current coverage percentage?",tag:"tech"},
+      {t:"Are device compliance policies enforced — can non-compliant devices access corporate resources?",tag:"risk"},
+      {t:"Is Endpoint Detection and Response (EDR) active — are alerts being monitored and actioned?",tag:"tech"},
+      {t:"Are there any unmanaged or legacy devices accessing corporate systems — servers, printers, IoT, OT equipment?",tag:"risk"},
+      {t:"Is Attack Surface Reduction (ASR) rule set configured in Defender for Endpoint?",tag:"tech"},
+    ]},
+    {title:"Zero Trust — Email & applications",tag:"tech",qs:[
+      {t:"Is Microsoft Defender for Office 365 deployed — are Safe Links and Safe Attachments policies active for email?",tag:"tech"},
+      {t:"What is the current volume of phishing emails reaching users per month — is this tracked?",tag:"disc"},
+      {t:"Are application permissions reviewed regularly — do you know which third-party apps have OAuth access to Microsoft 365 data?",tag:"risk"},
+      {t:"Is Microsoft Defender for Cloud Apps deployed to provide shadow IT visibility and application governance?",tag:"tech"},
+      {t:"Are external sharing and guest access settings reviewed and enforced across Teams, SharePoint, and OneDrive?",tag:"risk"},
+    ]},
+    {title:"Zero Trust — Data & network",tag:"tech",qs:[
+      {t:"Are Sensitivity Labels deployed and enforced — is sensitive data classified and protected at rest and in transit?",tag:"tech"},
+      {t:"Are DLP policies active — are they catching real incidents or still in monitor-only mode?",tag:"tech"},
+      {t:"How is network segmentation implemented — are there VLANs, NSGs, or micro-segmentation controls in place?",tag:"tech"},
+      {t:"Is there a next-generation firewall in place — is DNS filtering or web proxy in use?",tag:"tech"},
+      {t:"Is outbound internet traffic inspected — are egress controls preventing data exfiltration?",tag:"risk"},
+    ]},
+    {title:"SIEM, SOAR & threat detection",tag:"tech",qs:[
+      {t:"Is any SIEM platform in use today — Microsoft Sentinel, Splunk, IBM QRadar, or another?",tag:"disc"},
+      {t:"Are security logs from Azure, Microsoft 365, and network devices being collected and centralised anywhere?",tag:"tech"},
+      {t:"Is there a process for reviewing security alerts — who is responsible, and what is the typical response time?",tag:"risk"},
+      {t:"Has Microsoft Sentinel been evaluated — and if not, what has been the barrier to adoption?",tag:"disc"},
+      {t:"Are there any automated response playbooks or SOAR capabilities in place for common incident types?",tag:"tech"},
+      {t:"What is the mean time to detect (MTTD) and mean time to respond (MTTR) for a typical security incident?",tag:"risk"},
+    ]},
+    {title:"Compliance & data protection",tag:"risk",qs:[
+      {t:"Which compliance frameworks or regulations is your organisation subject to — GDPR, ISO 27001, SOC 2, PCI DSS, HIPAA, NIS2?",tag:"risk"},
+      {t:"Has a Data Protection Impact Assessment (DPIA) been conducted for your key data processing activities?",tag:"risk"},
+      {t:"Is Microsoft Purview Compliance Manager in use — what is your current compliance score?",tag:"tech"},
+      {t:"Has an external audit or certification been completed in the last 24 months — what were the key findings?",tag:"risk"},
+      {t:"Are data retention and deletion policies defined, documented, and enforced technically?",tag:"tech"},
+    ]},
+  ]
+},
+az:{
+  color:"#534AB7",
+  label:"Azure Infrastructure",
+  tip:"Have them share their screen on the Azure portal if possible — seeing the actual subscription list, cost and policy state in real time makes the assessment far more accurate.",
+  sections:[
+    {title:"Cloud strategy & workload inventory",tag:"disc",qs:[
+      {t:"How would you describe your current cloud posture — cloud-first, cloud-selective, or primarily on-premises with some Azure use?",tag:"disc"},
+      {t:"How many Azure subscriptions do you have, and what are they used for — production, dev/test, shared services?",tag:"disc"},
+      {t:"What is your current monthly Azure spend, and has it been growing, shrinking, or staying flat over the last 12 months?",tag:"biz"},
+      {t:"What workloads are currently running in Azure — virtual machines, App Service, databases, containers, or others?",tag:"disc"},
+      {t:"What workloads are still on-premises that you have considered or plan to migrate to Azure?",tag:"disc"},
+      {t:"Is there a formal cloud strategy or migration roadmap in place — and who owns it?",tag:"biz"},
+    ]},
+    {title:"Governance, policy & FinOps",tag:"tech",qs:[
+      {t:"Are Management Groups and a subscription hierarchy in place — or is everything in a flat structure?",tag:"tech"},
+      {t:"Are Azure Policy assignments in place — what are they enforcing, and are there any active non-compliance alerts?",tag:"tech"},
+      {t:"Is RBAC configured with least-privilege principles — or do many users have Owner or Contributor at subscription level?",tag:"risk"},
+      {t:"Is resource tagging in use — can you attribute costs to departments, projects, or environments?",tag:"biz"},
+      {t:"Is Azure Cost Management actively used — are there budgets, alerts, and regular cost reviews in place?",tag:"biz"},
+      {t:"Are there any orphaned resources, unused disks, or idle virtual machines consuming budget without justification?",tag:"biz"},
+      {t:"Has Azure Advisor been reviewed recently — what are the top recommendations and have any been actioned?",tag:"tech"},
+      {t:"Is an Azure Landing Zone design in place — or have subscriptions grown organically without governance structure?",tag:"tech"},
+    ]},
+    {title:"Network & connectivity",tag:"tech",qs:[
+      {t:"Can you describe your Azure network topology — how many VNets, and are they peered or using a hub-and-spoke model?",tag:"tech"},
+      {t:"How do on-premises locations connect to Azure — Site-to-Site VPN, ExpressRoute, or no private connectivity?",tag:"tech"},
+      {t:"Are Network Security Groups (NSGs) configured and reviewed — are rules documented and justified?",tag:"tech"},
+      {t:"Is Azure Firewall or a third-party NVA in place for traffic inspection and egress control?",tag:"tech"},
+      {t:"Is DNS resolution handling hybrid name resolution correctly between on-premises and Azure private endpoints?",tag:"tech"},
+      {t:"Is Azure DDoS Protection Standard enabled for public-facing workloads?",tag:"risk"},
+      {t:"Are private endpoints in use for PaaS services — or are storage accounts and databases still exposed over public endpoints?",tag:"risk"},
+    ]},
+    {title:"Compute & storage",tag:"tech",qs:[
+      {t:"What VM sizes are in use — have they been right-sized based on actual CPU and memory utilisation?",tag:"biz"},
+      {t:"Are Azure Reserved Instances or Savings Plans in use to reduce compute costs?",tag:"biz"},
+      {t:"Is Azure Virtual Desktop in use or under consideration for any use case — remote workers, contractors, or VDI replacement?",tag:"disc"},
+      {t:"How is storage organised — Blob, Files, Disks? Are storage accounts using appropriate redundancy tiers (LRS, ZRS, GRS)?",tag:"tech"},
+      {t:"Are managed disks in use — are any unmanaged disks still present and can they be migrated?",tag:"tech"},
+      {t:"Is Azure Container Instances or AKS in use for any containerised workloads?",tag:"disc"},
+    ]},
+    {title:"Monitoring, alerting & automation",tag:"tech",qs:[
+      {t:"Is Azure Monitor deployed — are diagnostic settings enabled for all key resources to feed Log Analytics?",tag:"tech"},
+      {t:"Are alert rules configured — what events are monitored, and who receives alert notifications?",tag:"tech"},
+      {t:"Is a Log Analytics workspace in use — how long is log retention configured for?",tag:"tech"},
+      {t:"Are Azure Automation or Logic Apps in use for any operational tasks — scheduled jobs, remediation, or runbooks?",tag:"tech"},
+      {t:"Is Infrastructure as Code in use — Azure Bicep, Terraform, or ARM templates?",tag:"tech"},
+      {t:"Is there a change management process for Azure infrastructure changes?",tag:"biz"},
+    ]},
+    {title:"BCDR — Backup & disaster recovery",tag:"risk",qs:[
+      {t:"Is Azure Backup configured for all virtual machines, SQL databases, and file shares — what is the current coverage percentage?",tag:"tech"},
+      {t:"When was the last backup restoration test performed — was it successful, and are results documented?",tag:"risk"},
+      {t:"What are the defined Recovery Time Objective (RTO) and Recovery Point Objective (RPO) for your Tier 1 workloads?",tag:"risk"},
+      {t:"Is Azure Site Recovery in use for VM replication to a secondary region or on-premises site?",tag:"tech"},
+      {t:"Is there a documented Disaster Recovery plan — has it been tested in the last 12 months?",tag:"risk"},
+      {t:"Are application dependencies mapped — do you know what order services need to be recovered in a DR scenario?",tag:"risk"},
+      {t:"Is there a business continuity plan that covers how the business operates if Azure is unavailable for 24, 48, or 72 hours?",tag:"biz"},
+    ]},
+  ]
+},
+dai:{
+  color:"#0F6E56",
+  label:"Data & AI",
+  tip:"Start with the business questions — what decisions are being made badly because of data gaps. The technology conversation flows naturally from there.",
+  sections:[
+    {title:"Data landscape & sources",tag:"disc",qs:[
+      {t:"Where does your business-critical data live today — on-premises SQL, cloud databases, SaaS platforms, Excel files, SharePoint?",tag:"disc"},
+      {t:"How many distinct data sources or systems does your business operate — ERP, CRM, HRIS, finance, operations?",tag:"disc"},
+      {t:"Are data silos a known problem — are there departments that can't access data they need, or data that's duplicated across systems?",tag:"disc"},
+      {t:"Is there a single source of truth for key business metrics like revenue, headcount, or customer count — or do different teams report different numbers?",tag:"risk"},
+      {t:"How is data moved between systems today — manual exports, scheduled ETL jobs, direct database queries, or API integrations?",tag:"tech"},
+      {t:"Are there any data quality issues that affect business decisions — missing data, duplicates, outdated records, inconsistent formats?",tag:"risk"},
+    ]},
+    {title:"Reporting & analytics",tag:"disc",qs:[
+      {t:"What tools are used for reporting and analytics today — Excel, Power BI, Tableau, Qlik, SSRS, or others?",tag:"disc"},
+      {t:"Who creates reports — a centralised BI team, individual analysts in each department, or a mix?",tag:"biz"},
+      {t:"How long does it typically take to produce a new report or answer a new business question with data?",tag:"biz"},
+      {t:"Is Power BI in use — if so, what licence tier, how many active users, and are reports published to the Power BI Service or shared as files?",tag:"tech"},
+      {t:"Are there self-service analytics capabilities — can business users create their own reports, or is IT the bottleneck?",tag:"biz"},
+      {t:"What are the top 3–5 reports or dashboards that the business depends on most — and are they reliable, timely, and trusted?",tag:"biz"},
+      {t:"Are there business decisions being made on gut feel or outdated data that you feel should be data-driven?",tag:"biz"},
+    ]},
+    {title:"Data platform & architecture",tag:"tech",qs:[
+      {t:"Is there a central data warehouse or data platform in place — Azure Synapse, Databricks, SQL Server, or similar?",tag:"tech"},
+      {t:"Are data pipelines automated — are there ETL/ELT processes running on a schedule, or is data movement still largely manual?",tag:"tech"},
+      {t:"Has Microsoft Fabric been evaluated — is the concept of a unified analytics platform including OneLake familiar?",tag:"disc"},
+      {t:"Is there a data governance framework in place — a data dictionary, data ownership assignments, or data quality SLAs?",tag:"tech"},
+      {t:"Are there any compliance or regulatory requirements around data residency, retention, or privacy that affect your data architecture?",tag:"risk"},
+      {t:"Is real-time or near-real-time analytics a requirement for any use case — operational dashboards, fraud detection, or customer experience?",tag:"biz"},
+    ]},
+    {title:"AI strategy & use cases",tag:"ai",qs:[
+      {t:"Is AI a strategic priority for your leadership — has it been discussed at board or executive level?",tag:"disc"},
+      {t:"Are any AI or machine learning tools in use today — Microsoft Copilot, ChatGPT, GitHub Copilot, Azure AI, or third-party services?",tag:"disc"},
+      {t:"What business processes in your organisation involve the most repetitive, manual, or time-consuming knowledge work?",tag:"ai"},
+      {t:"Are there use cases involving document processing, summarisation, classification, or content generation that AI could accelerate?",tag:"ai"},
+      {t:"Where do your employees spend the most time searching for information — email, SharePoint, Teams, or external sources?",tag:"ai"},
+      {t:"Are there customer-facing AI opportunities — chatbots, intelligent search, recommendation engines, or personalisation?",tag:"ai"},
+      {t:"What would a successful AI pilot look like for your organisation — what outcome in 90 days would be considered a clear win?",tag:"biz"},
+    ]},
+    {title:"AI governance & responsible AI",tag:"risk",qs:[
+      {t:"Has your organisation defined any policy on the acceptable use of AI tools by employees?",tag:"risk"},
+      {t:"Is there awareness of the data privacy implications of using AI services — particularly for prompts that may contain sensitive data?",tag:"risk"},
+      {t:"Are there concerns in leadership about AI reliability, hallucination risk, or reputational exposure?",tag:"risk"},
+      {t:"Who would own AI governance in your organisation — is there a natural owner in IT, Legal, Compliance, or a COO function?",tag:"biz"},
+      {t:"Has the concept of Responsible AI — fairness, transparency, accountability, and safety — been discussed internally?",tag:"disc"},
+    ]},
+  ]
+},
+biz:{
+  color:"#854F0B",
+  label:"Business Apps",
+  tip:"Bring business unit owners into this session — the best automation opportunities come from them, not IT. Frame questions around time and frustration, not technology.",
+  sections:[
+    {title:"Process discovery & automation opportunity",tag:"disc",qs:[
+      {t:"If you could eliminate one manual, repetitive task that your team does every week, what would it be?",tag:"disc"},
+      {t:"Are there any paper-based or email-based approval processes — expense approvals, purchase orders, leave requests, onboarding checklists?",tag:"disc"},
+      {t:"How are notifications and status updates communicated across teams — manually, via email, or through a system?",tag:"disc"},
+      {t:"Are there regular tasks that involve copying data between systems — exporting from one tool and importing into another?",tag:"biz"},
+      {t:"Which department has the highest volume of manual, process-heavy work — Finance, HR, Operations, Sales, or IT?",tag:"biz"},
+      {t:"Are there processes that are error-prone because they rely on humans remembering steps or following a checklist?",tag:"risk"},
+      {t:"How much time per week do you estimate your team spends on work that feels like it should be automated?",tag:"biz"},
+      {t:"Have you used Power Automate or any other workflow tool before — what worked, and what didn't?",tag:"disc"},
+    ]},
+    {title:"Power Platform adoption & governance",tag:"tech",qs:[
+      {t:"Is Power Apps or Power Automate in active use today — how many flows or apps are in production?",tag:"disc"},
+      {t:"Are there citizen developers in the business — employees outside IT who are building their own apps or flows?",tag:"disc"},
+      {t:"Is there a Power Platform governance model in place — environment strategy, DLP policies, and maker permissions?",tag:"tech"},
+      {t:"Has the Power Platform Centre of Excellence (CoE) Starter Kit been deployed or evaluated?",tag:"tech"},
+      {t:"Are there security or compliance concerns about ungoverned Power Platform usage — data leaving the tenant, connections to external services?",tag:"risk"},
+      {t:"What licence tier is Power Platform on — is it included in M365, or are standalone Power Apps / Automate licences in use?",tag:"disc"},
+      {t:"Is Power Virtual Agents or Copilot Studio in use — has a chatbot or AI assistant been built or evaluated?",tag:"disc"},
+    ]},
+    {title:"CRM, ERP & line-of-business apps",tag:"disc",qs:[
+      {t:"What CRM system is in use for managing customers and sales — Salesforce, HubSpot, Dynamics 365 Sales, or a spreadsheet-based approach?",tag:"disc"},
+      {t:"What ERP or finance system is in use — Sage, QuickBooks, SAP, Business Central, or another?",tag:"disc"},
+      {t:"Are the CRM and ERP systems integrated — can sales and finance teams see the same customer and order data?",tag:"tech"},
+      {t:"Are you satisfied with your current CRM and ERP — or are there known limitations, high costs, or support issues driving you to consider alternatives?",tag:"disc"},
+      {t:"What HR or HRIS system is in use — and does it integrate with Microsoft 365 for onboarding, offboarding, and directory sync?",tag:"tech"},
+      {t:"Are there legacy line-of-business applications that are difficult to integrate, unsupported, or nearing end of life?",tag:"risk"},
+    ]},
+    {title:"Dynamics 365 fit assessment",tag:"disc",qs:[
+      {t:"How is the sales pipeline managed today — in a CRM, in spreadsheets, or in email?",tag:"disc"},
+      {t:"Are sales forecasting and pipeline reporting reliable — can leadership see an accurate view of the business at any time?",tag:"biz"},
+      {t:"How is customer service managed — is there a ticketing system, and is customer history tracked in one place?",tag:"disc"},
+      {t:"For Finance: are accounts payable, accounts receivable, and financial close processes running smoothly — or are there bottlenecks?",tag:"biz"},
+      {t:"Is field service management a requirement — do you have technicians, service engineers, or delivery teams in the field?",tag:"disc"},
+      {t:"Would the ability to have CRM, ERP, and productivity tools (M365) in a unified Microsoft platform be of interest?",tag:"biz"},
+    ]},
+    {title:"Copilot Studio & custom AI agents",tag:"ai",qs:[
+      {t:"Are there internal knowledge bases or documentation stores that employees frequently search — HR policies, IT guides, product catalogues?",tag:"disc"},
+      {t:"Is there a customer-facing scenario where an AI assistant could handle first-line queries — IT helpdesk, HR FAQ, order status, product support?",tag:"ai"},
+      {t:"Do your employees currently use a chatbot or AI assistant for internal support — and is it effective?",tag:"disc"},
+      {t:"Would low-code AI agent building — where non-developers can create intelligent assistants without writing code — be of interest?",tag:"ai"},
+      {t:"What would a successful AI agent pilot look like — what question or process would it handle, and how would you measure success?",tag:"biz"},
+    ]},
+  ]
+}
+};
+
+var checked={};
+var allQIds=[];
+
+function qid(stream,si,qi){return stream+"-"+si+"-"+qi;}
+
+function updateGlobal(){
+  var total=allQIds.length;
+  var done=Object.keys(checked).filter(function(k){return checked[k];}).length;
+  var pct=total>0?Math.round(done/total*100):0;
+  document.getElementById("globalFill").style.width=pct+"%";
+  document.getElementById("globalLabel").textContent=done+" of "+total+" questions covered";
+}
+
+function updateSection(stream,si){
+  var sd=D[stream].sections[si];
+  var total=sd.qs.length;
+  var done=0;
+  sd.qs.forEach(function(_,qi){if(checked[qid(stream,si,qi)])done++;});
+  var bar=document.getElementById("sbar-"+stream+"-"+si);
+  var lbl=document.getElementById("slbl-"+stream+"-"+si);
+  if(bar){bar.style.width=Math.round(done/total*100)+"%";}
+  if(lbl){lbl.textContent=done+"/"+total;}
+}
+
+function toggleQ(stream,si,qi){
+  var id=qid(stream,si,qi);
+  checked[id]=!checked[id];
+  var el=document.getElementById("q-"+id);
+  if(el){
+    el.classList.toggle("checked",!!checked[id]);
+    el.querySelector(".q-check").textContent=checked[id]?"✓":"";
+  }
+  updateSection(stream,si);
+  updateGlobal();
+}
+
+function toggleSection(stream,si){
+  var body=document.getElementById("sbody-"+stream+"-"+si);
+  var chv=document.getElementById("schv-"+stream+"-"+si);
+  if(!body)return;
+  var open=body.style.display==="block";
+  body.style.display=open?"none":"block";
+  chv.classList.toggle("open",!open);
+}
+
+window.resetAll=function(){
+  checked={};
+  document.querySelectorAll(".q-item").forEach(function(el){
+    el.classList.remove("checked");
+    el.querySelector(".q-check").textContent="";
+  });
+  document.querySelectorAll(".progress-fill").forEach(function(b){b.style.width="0%";});
+  document.querySelectorAll("[id^='slbl-']").forEach(function(l){
+    var parts=l.id.replace("slbl-","").split("-");
+    var stream=parts[0],si=parseInt(parts[1]);
+    if(D[stream]&&D[stream].sections[si])l.textContent="0/"+D[stream].sections[si].qs.length;
+  });
+  updateGlobal();
+};
+
+function buildPane(streamKey){
+  var sd=D[streamKey];
+  var html='<div class="pane" id="pane-'+streamKey+'">';
+  html+='<div class="tip">'+sd.tip+'</div>';
+  // stream stats
+  var totalQ=0;sd.sections.forEach(function(s){totalQ+=s.qs.length;});
+  html+='<div class="stat-row">';
+  html+='<div class="stat"><div class="stat-n">'+sd.sections.length+'</div><div class="stat-l">topic areas</div></div>';
+  html+='<div class="stat"><div class="stat-n">'+totalQ+'</div><div class="stat-l">questions</div></div>';
+  html+='<div class="stat"><div class="stat-n" id="done-'+streamKey+'">0</div><div class="stat-l">covered</div></div>';
+  html+='</div>';
+  sd.sections.forEach(function(sec,si){
+    totalQ+=sec.qs.length;
+    html+='<div class="section">';
+    html+='<div class="sec-hdr" onclick="toggleSection(\''+streamKey+'\','+si+')">';
+    html+='<div class="pillar-dot" style="background:'+sd.color+'"></div>';
+    html+='<div class="sec-title">'+sec.title+'</div>';
+    html+='<div class="sec-meta" id="slbl-'+streamKey+'-'+si+'">0/'+sec.qs.length+'</div>';
+    html+='<div class="progress-bar" style="width:80px;margin:0 8px"><div class="progress-fill" id="sbar-'+streamKey+'-'+si+'" style="background:'+sd.color+';width:0%"></div></div>';
+    html+='<div class="sec-chv" id="schv-'+streamKey+'-'+si+'">+</div>';
+    html+='</div>';
+    html+='<div class="sec-body" id="sbody-'+streamKey+'-'+si+'">';
+    sec.qs.forEach(function(q,qi){
+      var id=qid(streamKey,si,qi);
+      allQIds.push(id);
+      var tagClass=q.tag==="disc"?"tag-disc":q.tag==="tech"?"tag-tech":q.tag==="risk"?"tag-risk":q.tag==="biz"?"tag-biz":"tag-ai";
+      var tagLabel=q.tag==="disc"?"discovery":q.tag==="tech"?"technical":q.tag==="risk"?"risk":q.tag==="biz"?"business":"ai";
+      html+='<div class="q-item" id="q-'+id+'" onclick="toggleQ(\''+streamKey+'\','+si+','+qi+')">';
+      html+='<div class="q-check"></div>';
+      html+='<div class="q-text">'+q.t+'</div>';
+      html+='<div class="q-tag '+tagClass+'">'+tagLabel+'</div>';
+      html+='</div>';
+    });
+    html+='</div></div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+var paneContainer=document.getElementById("panes");
+var panesHTML="";
+Object.keys(D).forEach(function(k){panesHTML+=buildPane(k);});
+paneContainer.innerHTML=panesHTML;
+document.getElementById("pane-mw").classList.add("active");
+
+// open first section of each pane by default
+Object.keys(D).forEach(function(k){
+  var body=document.getElementById("sbody-"+k+"-0");
+  var chv=document.getElementById("schv-"+k+"-0");
+  if(body){body.style.display="block";chv.classList.add("open");}
+});
+
+updateGlobal();
+
+document.getElementById("tabBar").addEventListener("click",function(e){
+  var btn=e.target.closest(".tab");
+  if(!btn)return;
+  var id=btn.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  var p=document.getElementById("pane-"+id);
+  if(p)p.classList.add("active");
+});
+
+window.toggleSection=function(stream,si){
+  var body=document.getElementById("sbody-"+stream+"-"+si);
+  var chv=document.getElementById("schv-"+stream+"-"+si);
+  if(!body)return;
+  var open=body.style.display==="block";
+  body.style.display=open?"none":"block";
+  chv.classList.toggle("open",!open);
+};
+
+window.toggleQ=function(stream,si,qi){
+  var id=qid(stream,si,qi);
+  checked[id]=!checked[id];
+  var el=document.getElementById("q-"+id);
+  if(el){
+    el.classList.toggle("checked",!!checked[id]);
+    el.querySelector(".q-check").textContent=checked[id]?"✓":"";
+  }
+  var bar=document.getElementById("sbar-"+stream+"-"+si);
+  var lbl=document.getElementById("slbl-"+stream+"-"+si);
+  var sec=D[stream].sections[si];
+  var done=0;
+  sec.qs.forEach(function(_,qi2){if(checked[qid(stream,si,qi2)])done++;});
+  if(bar)bar.style.width=Math.round(done/sec.qs.length*100)+"%";
+  if(lbl)lbl.textContent=done+"/"+sec.qs.length;
+  var doneEl=document.getElementById("done-"+stream);
+  if(doneEl){
+    var total=0;var tdone=0;
+    D[stream].sections.forEach(function(s,sii){
+      s.qs.forEach(function(_,qii){total++;if(checked[qid(stream,sii,qii)])tdone++;});
+    });
+    doneEl.textContent=tdone;
+  }
+  updateGlobal();
+};
+})();
+</script>
